@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>我的编剧手册 · LocalMiniDrama</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <a href="#library" class="brand" data-go="library" aria-label="我的编剧手册首页">
+      <svg class="mark" width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect width="44" height="44" rx="11" fill="currentColor"/>
+        <path d="M9 12C13 11 18 12 22 15C26 12 31 11 35 12V32C30 31 26 32 22 35C18 32 13 31 9 32Z" stroke="#fcf9ef" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M22 15V35 M13 17L18 18 M13 22L18 23 M13 27L18 28 M26 22L31 21 M26 27L31 26" stroke="#fcf9ef" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M29 9H33V19L31 17L29 20Z" fill="#ecb478"/>
+      </svg>
+      <div>我的编剧手册<small>LOCALMINIDRAMA</small></div>
+    </a>
+    <nav aria-label="主要功能">
+      <button type="button" data-go="library"><span data-icon="book"></span>方法与提示词</button>
+      <button type="button" data-go="work"><span data-icon="pen"></span>文字工作区</button>
+      <button type="button" data-go="export"><span data-icon="box"></span>定稿导出</button>
+    </nav>
+    <div class="utilities">
+      <span id="status" role="status">本地使用</span>
+      <button type="button" id="backups" class="line"><span data-icon="save"></span>备份与导入</button>
+      <button type="button" id="guide" class="square" aria-label="使用指南" title="使用指南"><span data-icon="help"></span></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>请在浏览器中启用 JavaScript 后打开手册。可直接阅读 Skill 的 references 文件夹中的文字版。</noscript>
+<script>
+;(() => {
+'use strict'
+/*__CORE__*/
+/*__MODEL__*/
+const catalog=/*__DATA__*/
+/*__APP__*/
+})()
+</script>
+</body>
+</html>

@@ -1,80 +1,82 @@
-# LocalMiniDrama · H3 短剧提示词库
+# 我的编剧手册 · LocalMiniDrama
 
-把一个故事拆成能拍的镜头。这里有 **8 个原创项目、10 集短剧、60 组静帧和视频提示词**，覆盖 6 种画幅。每部都附中文创作稿和 LocalMiniDrama 1.4 纯文字项目包。
+把自己写作时反复用到的**技巧、编剧方法和提示词**存进一个个人库。从空白项目开始，一次处理一个问题。你挑选方法、决定采用哪些文字，定稿后再导出 LocalMiniDrama 项目。
 
-**[先试一部《散场以后》](projects/last-screening.zip?raw=true)　·　[查看 60 个分镜](cards/README.md)　·　[下载创作 Skill](downloads/localminidrama-writer.zip?raw=true)　·　[离线打包台](index.html)**
+**[下载离线手册](downloads/writing-desk.zip?raw=true)**　·　[阅读全部 64 条方法和提示词](downloads/handbook.md)　·　[下载通用 Skill](downloads/localminidrama-writer.zip?raw=true)
 
-> 放映员拔掉了音箱插头。空影院里的掌声，却近了一排。
->
-> 在《散场以后》里，试着先静音读画面，再看同一段的声音设计。第一次听是悬念，第二次是线索，最后一次是谢幕。
+解压离线手册，双击 `index.html` 即可开始。无需服务器、账户或 API Key。页面不会自动调用模型。
 
-## 选一个入口
+![我的编剧手册。左侧按创作阶段筛选，中间选择技巧，右侧查看做法、练习并填写自己的材料。](workbench.png)
 
-| 我想做什么 | 取哪个文件 | 怎么使用 |
+## 第一次使用
+
+1. **建个人库。** 浏览「方法与提示词」，给常用条目标星。点「改成我的」保存独立版本，或用「新建条目」录入自己的写法。技巧可以只写做法。提示词可用 `{{人物资料}}`、`{{本次目标}}` 这样的参数重复使用。
+2. **解决一个问题。** 选择阶段和条目，填写参数或从项目中选取特定材料。检查预览，复制到豆包、WorkBuddy 或常用的写作工具。只需要思考框架时直接阅读技巧卡。
+3. **保存取舍。** 点「记录本阶段结果」，把讨论过程放在阶段笔记。将认可的文字写进下方正式字段。每个阶段都可以返回、跳过或修改。
+4. **定稿后再交接。** 在「定稿导出」里检查剧名、画幅、集号和素材关联。点击「打包 LocalMiniDrama ZIP」，到 LocalMiniDrama 项目列表选择「导入项目」。每次导入新建一个项目。
+
+### 怎样用自己的写法开发角色
+
+先看 **W04** 的人物习惯练习，再选 **P09** 梳理动机和代价。想保留自己的追问方式，就点「改成我的」，将固定人名改为参数。用 **P11** 对照角色口吻，等设定稳定后再用 **P14** 整理角色卡。没有确定外貌时，先留在笔记里。整个过程都可以停在角色开发阶段。
+
+在「备份与导入」中，点「我的手册 MD」可导出自建条目与已收藏的内置原文。点「个人版 Skill ZIP」可把这些写法和通用 Skill 一起带走。个人版与通用版使用同一技能名，选用一个版本即可。请在交给其他平台前检查自建条目中是否包含私人文字。
+
+## 按问题查阅
+
+| 写作材料 | 适用情形 |
+| --- | --- |
+| [12 条写作技巧](skills/localminidrama-writer/references/writing.md) | 观察、视角、人物习惯、语气、潜台词、节奏和改稿 |
+| [16 条编剧技巧](skills/localminidrama-writer/references/screenwriting.md) | 结构、因果、人物关系、场次、悬念、调度与连续性 |
+| [36 条阶段提示词](skills/localminidrama-writer/references/prompts.md) | 每条限定一个任务，包含可替换参数和验收标准 |
+| [中文创作稿字段规范](skills/localminidrama-writer/references/draft.md) | 了解剧本、角色、场景、道具、镜头与项目包之间的对应关系 |
+
+| 阶段 | 提示词 | 可留下的工作成果 |
 | --- | --- | --- |
-| 直接导入拍一部 | 下表任意一个 **项目 ZIP** | 在 LocalMiniDrama 项目列表点「导入项目」，直接选择 ZIP，无需解压 |
-| 用 WorkBuddy 或兼容技能的助手写新故事 | [localminidrama-writer.zip](downloads/localminidrama-writer.zip?raw=true) | WorkBuddy 的「技能 → 添加技能 → 上传技能」中选这个包。也可取 [技能目录](skills/localminidrama-writer) 手动安装。[官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) |
-| 用豆包或其他对话平台写稿 | [通用创作指令](prompts/authoring.txt) 和 [打包台](index.html) | 把末尾需求换成自己的故事。把 AI 返回的中文 JSON 粘贴到打包台，校验后下载 ZIP |
-| 挑一句提示词或一组镜头改写 | [按题材和运镜浏览](cards/README.md) 或 [12 条创作指令](prompts/workshop.md) | 打开单部剧的镜头卡片，用代码块右上角的复制按钮 |
+| 灵感立项 | P01–P04 | 选题依据、任务书、个人写作偏好 |
+| 故事大纲 | P05–P08 | 世界规则、主线、分集因果与伏笔表 |
+| 角色开发 | P09–P14 | 动机、关系、语言、外貌与角色卡 |
+| 分集剧本 | P15–P19 | 节拍、场次、对白和分集正文 |
+| 场景开发 | P20–P23 | 地点、时段、光线、单图与四视图提示词 |
+| 道具开发 | P24–P26 | 剧情作用、状态变化和可复用的外观描述 |
+| 分镜设计 | P27–P32 | 可选的静帧、动作、运镜、声音和 MiniMax H3 提示词 |
+| 审稿修订 | P33–P36 | 因果、连续性、成本、字段核查与保真转录 |
 
-GitHub 的 **Code → Download ZIP** 下载整个代码库。要直接导入短剧，请使用下表的「项目 ZIP」。若点开 ZIP 后进入文件页面，点 **Download raw file** 即可下载。
+可以直接填表。一次处理多条已确认的材料时，用 **P14、P19、P23、P26、P32** 分别整理角色、分集剧本、场景、道具、单集分镜，复制返回的数组，在对应阶段点「追加 JSON」。追加保留原条目，编号冲突时会提示。选好所属集再追加分镜。
 
-## 8 部片，8 种拍法
+## 哪个文件交给谁
 
-| 片名与分镜 | 看点 | 画幅 | 剧集与目标时长 | 项目 ZIP | 可编辑稿 |
-| --- | --- | --- | --- | --- | --- |
-| [散场以后](cards/last-screening.md) | 悬疑 · 用三声掌响误导，再揭开真相 | 9:16 | 2 × 30 秒 | [下载](projects/last-screening.zip?raw=true) | [JSON](drafts/last-screening.json) |
-| [半碗面](cards/two-bowls.md) | 家庭 · 同一张桌，两次推碗换了主人 | 16:9 | 2 × 30 秒 | [下载](projects/two-bowls.zip?raw=true) | [JSON](drafts/two-bowls.json) |
-| [月在碗底](cards/moon-bowl.md) | 古装推理 · 让一轮倒影揭开瓷器的秘密 | 16:9 | 1 × 48 秒 | [下载](projects/moon-bowl.zip?raw=true) | [JSON](drafts/moon-bowl.json) |
-| [甲方先坐](cards/cat-pitch.md) | 职场喜剧 · 一只猫如何否决三个方案 | 1:1 | 1 × 30 秒 | [下载](projects/cat-pitch.zip?raw=true) | [JSON](drafts/cat-pitch.json) |
-| [失重一分钟](cards/minute-bank.md) | 轻科幻 · 宽银幕两端的人和一艘纸船 | 21:9 | 1 × 60 秒 | [下载](projects/minute-bank.zip?raw=true) | [JSON](drafts/minute-bank.json) |
-| [茶里有风](cards/spring-kiln.md) | 茶饮短片 · 把一罐干茶听成山风 | 3:4 | 1 × 30 秒 | [下载](projects/spring-kiln.zip?raw=true) | [JSON](drafts/spring-kiln.json) |
-| [口袋里的潮汐](cards/paper-tide.md) | 纸艺奇幻 · 全程无对白，用颜色讲故事 | 4:3 | 1 × 30 秒 | [下载](projects/paper-tide.zip?raw=true) | [JSON](drafts/paper-tide.json) |
-| [空椅子的报价](cards/empty-chair.md) | 职场反转 · 一块小木楔决定谁来签字 | 9:16 | 1 × 30 秒 | [下载](projects/empty-chair.zip?raw=true) | [JSON](drafts/empty-chair.json) |
+| 文件 | 用途 | 包含内容 |
+| --- | --- | --- |
+| [writing-desk.zip](downloads/writing-desk.zip?raw=true) | 解压后本地打开 | 独立网页与全部内置条目 |
+| [localminidrama-writer.zip](downloads/localminidrama-writer.zip?raw=true) | 导入支持 Skill 的写作工具 | 通用方法、模板、字段说明和打包脚本 |
+| [library.json](library.json?raw=true) | 「备份与导入 → 导入个人库」 | 公开条目数据，当前版本已内置，重复条目跳过 |
+| `*.lmd-library.json` | 迁移或分享个人库 | 自建条目与收藏编号，不含填写值和项目 |
+| `我的创作方法.md` 或 `localminidrama-writer-personal.zip` | 带自己的写法到第三方工具 | 自建条目与收藏原文，个人版 Skill 另含通用库和脚本 |
+| `*.lmd-work.json` | 在手册中恢复一个项目 | 正式字段、阶段笔记、已填参数和编号记录 |
+| `*.lmd-draft.json` | 交给 Skill 或在手册打开 | 正式中文稿字段 |
+| **「定稿导出」生成的剧名 ZIP** | **导入 LocalMiniDrama** | ZIP 根目录只有 v1.4 的 `project.json`，不包含图片、视频或音频 |
 
-## 写自己的剧
+**备份建议**　个人库和各项目底稿分开下载。自动保存仅限当前浏览器及页面位置。更换电脑、升级或移动网页、清除浏览器数据之前，请先备份。恢复时先导入个人库，再逐个打开底稿。浏览器禁用存储或空间不足时请使用手动备份。备份文件是可读明文。
 
-![离线打包台示例，左侧为中文创作稿，右侧可查看剧本和分镜](workbench.png)
+**导出范围**　最少填剧名、画幅和从第 1 集开始的正式剧本。新建项目默认 9:16，可修改。角色、场景、道具和分镜按需添加，镜头使用的素材必须已经建卡。大纲和讨论保存在笔记里，如需带入制作端，请把选定内容写入项目简介或剧本。未填写四视图提示词时，会按已录入的描述附加基本的四格排版要求。制作端的实际分辨率及片长仍取决于所选模型。
 
-**直接在浏览器中使用**　打开 [index.html 文件页](index.html)，点右上方的下载按钮保存文件，再用浏览器打开。这个单文件内置了全部案例，无需安装程序、登录账号或配置密钥。可按台词、题材、运镜和画幅筛选，展开分镜复制提示词，或改完直接打包。关闭前点「保存稿件」保留中文 JSON。
+## 在 WorkBuddy 或其他写作工具中使用
 
-**让 Skill 创作**　安装后，可以给助手这样的需求。
+在支持导入 Skill 的环境中上传对应技能 ZIP。WorkBuddy 可参阅[官方技能使用说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。只使用聊天窗口时，可以直接粘贴一条填好的提示词，或将 Markdown 手册作为参考资料。导入技能或把文字粘贴给外部平台前，请确认愿意分享其中的材料。
 
-```text
-用 localminidrama-writer 把“每天提前一站下车的人，今天坐到了终点”写成两集竖屏短剧。
-每集 30 秒，每镜 5 秒。首集让观众误解一件行李，下一集换个角度解释它。
-只用两名成年演员、一节车厢。每镜给出起始画面、分段运动、现场声和短对白。
-保留中文创作稿，检查角色与道具的跨集引用，生成 LocalMiniDrama 可导入的 ZIP。
-```
+可以这样指定范围。
 
-Skill 的打包脚本需要 Node.js 18 或更新版本。无法执行脚本的助手可仅输出中文稿，交给离线打包台。长剧可先定大纲，再用「追加分集」合并稿件，确认后一次导入。需要精确控制格式时，参考 [字段说明](skills/localminidrama-writer/references/draft.md) 和 [镜头节奏示例](skills/localminidrama-writer/references/directing.md)。
+> 使用我的个人库，只找两条能检查对白潜台词的写法，解释如何判断效果。先不要改写对白。
 
-## 导入后怎样制作
+> 用 P14 整理我已确认的人物资料。只返回新增角色数组。缺少外貌时先列出问题。
 
-1. 在角色、场景、道具页检查设定。导入的是脚本和提示词，包内没有图片、视频、音色或历史任务。
-2. 先生成并选好人物与场景的参考图。图生视频时尽量使用同画幅首帧。按分镜查看动作落点、说话人和道具位置。
-3. 在项目里选择实际可用的图片、视频模型和视频清晰度。先试拍一个镜头。时间段、运镜、对白和声音是创作目标，具体成片取决于模型与工作流。
-4. 再次导入同名 ZIP 会建立另一个项目。打包台的「追加分集」只合并本地中文稿，不会覆盖已制作的项目。当前导入器会合并地点和时段相同的场景，场景单图专用润色字段也可能需要在导入后补充。
+## 维护与验证
 
-## 开发与验证
+内置条目保存在 [library.json](library.json)，文件中没有用户项目。维护者如需修改条目，保留稳定编号，重新构建离线页、参考手册与技能包。仅使用 Node.js 和 Python 标准库。
 
 ```sh
-# Node.js 18+，无第三方包。把一份中文稿打包到新的文件
-node skills/localminidrama-writer/scripts/pack.cjs --check drafts/last-screening.json
-node skills/localminidrama-writer/scripts/pack.cjs drafts/last-screening.json my-story.zip
-
-# 修改中文稿或目录后重建，再检查产物
 node tools/build.cjs
-node tools/build.cjs --check
-python -X utf8 tests/verify.py
+python tests/verify.py
 ```
 
-Python 检查使用 3.9+ 标准库。新增案例时，在 [drafts](drafts) 增加原创中文稿，在 [library.json](library.json) 填写题材、写法和标签，再构建并测试。请只提交可以公开分享的内容，避免上传私人项目、媒体、密钥或个人路径。
-
-首版 8 个包已用 LocalMiniDrama 1.4 格式的实际导入器和导出器在独立内存数据库中往返核对，含 15 个角色、10 个场景、20 个道具及 60 个分镜。该验证覆盖文本、画幅和关联，未逐镜渲染视频。此仓库为社区制作，与模型及平台官方无隶属关系。
-
-## 参考与使用范围
-
-- 编剧方法参考飞书文档《短剧编剧技巧》（AIGC视频制作）。本库将角色选择、情绪推进与线索回收写成独立练习和故事。
-- 镜头分类与案例导航参考 [xianyu110/awesome-minimax-h3-prompts](https://github.com/xianyu110/awesome-minimax-h3-prompts)。本库未打包该库的作者原文、反推文本、截图或视频。
-- 欢迎下载、导入并在自己的项目中改写这些原创文字示例。外部参考内容仍归各自权利人，请自行确认使用的素材和模型许可。
+仓库名沿用早期链接。手册参考了飞书《短剧编剧技巧》中关于情绪、动作、因果和对白的讨论，以及 [awesome-minimax-h3-prompts](https://github.com/xianyu110/awesome-minimax-h3-prompts) 按用途查阅提示词的组织方式。这里的做法、练习、字段和工具围绕 LocalMiniDrama 的前期文字工作重新编写。

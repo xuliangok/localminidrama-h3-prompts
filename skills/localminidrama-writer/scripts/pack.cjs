@@ -36,7 +36,7 @@ function num(v,name){
 }
 function parseDraft(input){
   const t=input.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-  check(t,'粘贴 AI 返回的中文 JSON，或打开一份已保存的创作稿。');
+  check(t,'请提供中文 JSON 稿件。');
   let o;
   try {o=JSON.parse(t);}
   catch (e){
@@ -44,7 +44,7 @@ function parseDraft(input){
     const loc=pos?'第 '+t.slice(0,Number(pos[1])).split('\n').length+' 行附近的':'';
     throw new Error(loc+' JSON 格式有误。请检查引号、逗号和括号，确认内容没有被截断。');
   }
-  check(!o?.drama,'这是 LocalMiniDrama 的原生项目文件。打包台读取的是左侧示例格式的中文创作稿。');
+  check(!o?.drama,'此处需要中文创作稿。原生 project.json 请从 LocalMiniDrama 的项目导入入口使用。');
   return obj(o,draftKeys,'创作稿');
 }
 function convert(o){

@@ -14,3 +14,9 @@ __pycache__/
 work/
 exports/
 .tmp/
+*.lmd-work.json
+*.lmd-library.json
+*.lmd-draft.json
+*.zip
+!downloads/writing-desk.zip
+!downloads/localminidrama-writer.zip

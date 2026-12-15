@@ -1,83 +1,68 @@
-
 'use strict'
-const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
+const {Script}=require('node:vm')
 const root=path.join(__dirname,'..')
 const skill='skills/localminidrama-writer'
-const {parseDraft,convert,projectZip,zipFiles}=require('../skills/localminidrama-writer/scripts/pack.cjs')
-const check=process.argv.includes('--check')
-// Pinned to the edition date so that two builds from the same tree match.
-const edition='2026-12-15T00:00:00.000Z'
-const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n')
-const safeJson=obj=>JSON.stringify(obj).replace(/</g,'\\u003c')
-const ids=new Set()
-function emit(file,body){
- const dest=path.join(root,file)
- if(check){
-   assert.ok(fs.readFileSync(dest).equals(Buffer.from(body)),file+' drifted. Run node tools/build.cjs')
- }else{
-   fs.mkdirSync(path.dirname(dest),{recursive:true})
-   fs.writeFileSync(dest,body)
- }
-}
-const gallery=[]
-const toc=['# 分镜索引','','每部短剧都可以单独导入。点片名查看可复制的静帧和视频提示词，点 ZIP 获取项目包。所有案例均为文字分镜，未附生成视频。','','| 片名 | 题材 | 画幅 | 时长 | 重点 | 文件 |','| --- | --- | --- | --- | --- | --- |']
-const table=new Map()
-let total=0,episodes=0
-for(const entry of JSON.parse(read('library.json'))){
- const {id,genre,method,tip,teaser,tags}=entry
- assert.match(id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
- assert(!ids.has(id))
- ids.add(id)
- const story=parseDraft(read('drafts/'+id+'.json'))
- const {data,warnings,total:count}=convert(story)
- assert.deepEqual(warnings,[])
- data.exported_at=edition
- emit('projects/'+id+'.zip',projectZip(data))
- const rows=data.episodes.flatMap(e=>e.storyboards)
- const seconds=rows.reduce((s,x)=>s+x.duration,0)
- total+=count
- episodes+=data.episodes.length
- gallery.push({...entry,story})
- toc.push(`| [${story.剧名}](${id}.md) | ${genre} | ${story.画幅} | ${seconds} 秒 | ${method} | [ZIP](../projects/${id}.zip?raw=true) · [稿件](../drafts/${id}.json) |`)
- const lines=[
-  '# '+story.剧名,'',`${genre} · ${story.画幅} · ${data.episodes.length} 集 · ${count} 镜 · ${seconds} 秒`,'',
-  `**${teaser}**`,'',story.简介,'',`[直接下载项目 ZIP](../projects/${id}.zip?raw=true) · [中文创作稿](../drafts/${id}.json) · [回到索引](README.md)`,'',
-  '## 拍法','','**'+method+'**　'+tip,'','画风采用'+story.画风+'。','','关键词　'+tags.join(' / '),'',
-  '## 素材提示词','','先在项目中制作参考图，再按镜头检查关联。这里给出了角色外貌、场景和道具的独立提示词。完整四视图提示词已写入项目包。',''
- ]
- for(const c of story.角色)lines.push('### '+c.编号+' · '+c.姓名,'',c.小传+' '+c.性格,'',c.外貌+' 声音建议用'+c.声音,'')
- for(const s of story.场景)lines.push('### '+s.编号+' · '+s.地点+' · '+s.时段,'',s.提示词,'')
- for(const p of story.道具)lines.push('### '+p.编号+' · '+p.名称,'',p.提示词,'')
- for(const ep of data.episodes){
-  lines.push('## 第 '+ep.episode_number+' 集 · '+ep.title,'',ep.description,'')
-  for(const b of ep.storyboards){
-   const roles=b.character_indices.map(i=>data.characters[i].name).join('、')||'空镜'
-   const props=b.prop_indices.map(i=>data.props[i].name).join('、')||'无道具'
-   const tag=ep.episode_number+'-'+String(b.storyboard_number).padStart(2,'0')
-   const heading=tag+' · '+b.title
-   lines.push('### '+heading,'',`${b.duration} 秒 · ${b.shot_type} · ${epMove(story,ep,b)} · ${b.location} · ${roles} · ${props}`,'')
-   if(b.dialogue)lines.push('> '+b.dialogue,'')
-   lines.push('**起始画面**','','```text',b.image_prompt,'```','','**H3 视频提示词**','','```text',b.video_prompt,'```','')
-   const key=epMove(story,ep,b)
-   if(!table.has(key))table.set(key,[])
-   const link='#'+tag+'--'+b.title
-   table.get(key).push(`[${story.剧名} ${tag} ${b.title}](${id}.md${link})`)
+const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n')
+const write=(file,value)=>{
+  const dest=path.join(root,file)
+  const bytes=Buffer.from(value)
+  if(process.argv.includes('--check')){
+    if(!fs.existsSync(dest)||!fs.readFileSync(dest).equals(bytes))throw new Error('生成文件需要更新 '+file)
+  }else{
+    fs.mkdirSync(path.dirname(dest),{recursive:true})
+    fs.writeFileSync(dest,bytes)
   }
- }
- emit('cards/'+id+'.md',lines.join('\n'))
 }
-function epMove(story,ep,b){return story.剧集[ep.episode_number-1].分镜[b.storyboard_number-1].运镜}
-toc.push('','## 按运镜找镜头','')
-for(const [move,links] of table)toc.push('**'+move+'**　'+links.join(' · '),'')
-emit('cards/README.md',toc.join('\n'))
-const shared=read(skill+'/scripts/pack.cjs').split('// BEGIN BROWSER CORE\n')[1].split('// END BROWSER CORE')[0]
-const page=read('tools/workbench.template.html').replace('@@CORE@@',()=>shared)
- .replace('@@LIBRARY@@',()=>safeJson(gallery))
- .replace('@@PROMPT@@',()=>safeJson(read('prompts/authoring.txt').trim()))
-assert(!/@@(CORE|LIBRARY|PROMPT)@@/.test(page))
-emit('index.html',page)
-const members=['SKILL.md','scripts/pack.cjs','references/draft.md','references/directing.md','references/example.json']
-emit('downloads/localminidrama-writer.zip',zipFiles(members.map(name=>['localminidrama-writer/'+name,read(skill+'/'+name)]),edition))
-console.log(`${check?'Verified':'Built'} ${gallery.length} projects, ${episodes} episodes, ${total} shots, 1 standalone workbench, 1 skill`)
+const {zipFiles,ratios}=require('../skills/localminidrama-writer/scripts/pack.cjs')
+const createDeskModel=require('./desk-model.cjs')
+const model=createDeskModel(ratios)
+const catalog=JSON.parse(read('library.json'))
+const ids=new Set()
+for(const item of catalog.items) {
+  model.validateItem(item,false)
+  if(ids.has(item.id))throw new Error('条目编号重复 '+item.id)
+  ids.add(item.id)
+}
+const refs=[]
+for(const [i,kind] of model.kinds.entries()) {
+  const name=['writing','screenwriting','prompts'][i]
+  const cards=catalog.items.filter(x=>x.kind===kind)
+  const parts=['# '+kind+' · '+cards.length+' 条',
+    '按问题选一条使用。把双花括号中的参数换成自己的材料，只处理当前阶段。不要代填未知设定。']
+  for(const stage of model.stages){
+    const subset=cards.filter(x=>x.stage===stage)
+    if(!subset.length)continue
+    parts.push('## '+stage)
+    for(const item of subset) {
+      parts.push('### '+item.id+' · '+item.title,'**适用情况**　'+item.use)
+      if(item.method)parts.push('**做法**　'+item.method)
+      parts.push('**'+(i===2?'验收标准':'常见误区')+'**　'+item.check,
+        '```text\n'+item.prompt+'\n```')
+    }
+  }
+  const file='references/'+name+'.md'
+  refs.push(file)
+  write(skill+'/'+file,parts.join('\n\n')+'\n')
+}
+const stamp='2026-12-15T00:00:00.000Z'
+const skillFiles=['SKILL.md','references/draft.md',...refs,'scripts/pack.cjs']
+const packageFiles=skillFiles.map(f=>['localminidrama-writer/'+f,read(skill+'/'+f)])
+const handbook=['# 我的编剧手册','作为个人创作参考，仅选用当前阶段需要的写法。把双花括号中的内容换成自己的材料。除非作者明确提出，不代写整剧或自行进入下个阶段。',...refs.map(f=>read(skill+'/'+f))].join('\n\n')
+write('downloads/handbook.md',handbook)
+const base=read(skill+'/scripts/pack.cjs')
+const core=base.match(/\/\/ BEGIN BROWSER CORE\n([\s\S]*?)\/\/ END BROWSER CORE/)[1]
+const contents={
+  STYLE:read('tools/style.css'),CORE:core,MODEL:createDeskModel.toString(),
+  DATA:JSON.stringify(catalog).replace(/</g,'\\u003c')+';\nconst skillPackage='+JSON.stringify(packageFiles).replace(/</g,'\\u003c')+';',
+  APP:read('tools/app.js')
+}
+const html=read('tools/shell.html').replace(/\/\*__([A-Z]+)__\*\//g,(_,key)=>contents[key])
+const script=html.match(/<script>([\s\S]*)<\/script>/)[1]
+new Script(script,{filename:'index.html'})
+if((html.match(/<\/script>/gi)||[]).length!==1)throw new Error('页面脚本标签异常')
+write('index.html',html)
+write('downloads/localminidrama-writer.zip',zipFiles(packageFiles,stamp))
+write('downloads/writing-desk.zip',zipFiles([['index.html',html]],stamp))
+console.log(`${ids.size} 条手册内容 · 独立 HTML · 离线版 ZIP · Skill ZIP`)
