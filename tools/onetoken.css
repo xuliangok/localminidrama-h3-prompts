@@ -1,0 +1,105 @@
+/* Text API settings and generation previews use native dialogs. */
+[hidden] {display:none!important}
+#apiSettings {color:var(--green);position:relative}
+#apiSettings[data-state="ready"]::after,#apiSettings[data-state="locked"]::after {content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;background:#348163;border-radius:50%}
+#apiSettings[data-state="locked"]::after {background:#bc791d}
+#apiPanel,#writerPanel {max-height:93dvh}
+#apiPanel .dialogBody>fieldset>label,#apiPanel .dialogBody label {margin:12px 0 6px}
+#apiPanel .dialogBody label:first-child {margin-top:0}
+#apiPanel #otListArea {margin-top:12px}
+#apiPanel .dialogBody input:not([type="checkbox"]),#apiPanel select {font-size:14px}
+#apiPanel .dialogBody>fieldset {margin:0}
+#apiPanel {max-width:min(580px,96vw)}
+#writerPanel {max-width:min(655px,96vw)}
+#apiPanel[open],#writerPanel[open] {display:flex;flex-direction:column;overflow:hidden}
+#apiPanel .dialogBody,#writerPanel .dialogBody {min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#apiPanel .dialogHead,#writerPanel .dialogHead,#apiPanel .dialogFoot,#writerPanel .dialogFoot {flex:none;position:static}
+#apiPanel .dialogHead h2,#writerPanel .dialogHead h2 {color:var(--deep);font-family:var(--serif);font-size:23px}
+#apiPanel a {font-size:13px;color:var(--green);text-underline-offset:3px}
+#apiPanel .dialogBody {padding-top:15px}
+#apiPanel .dialogBody p,#writerPanel .dialogBody p {margin:5px 0}
+.gatewayBrand {border-bottom:1px solid var(--rule);padding-bottom:13px;margin-bottom:16px}
+.gatewayBrand b {color:var(--green);font-size:17px}
+#gatewayUrl {display:block;color:var(--muted);font:13px/1.6 Consolas,monospace}
+.otPair {display:flex;gap:10px;align-items:flex-end;margin:11px 0 7px}
+#apiPanel .otPair label {flex:1;margin:0}
+.otPair .line {min-height:45px}
+.otPair+div+label {margin-bottom:3px}
+#keyLabel {margin:0 0 7px}
+.otTint {background:var(--mint);border-radius:8px;padding:14px 16px;margin-bottom:15px}
+.otTint b {font-size:14px}
+.otCheck {display:flex;gap:8px;align-items:center;color:var(--green);font-size:14px;font-weight:550}
+#apiPanel .otCheck,#writerPanel .otCheck {margin:12px 0 4px}
+.otCheck input[type="checkbox"] {margin:0}
+.otAdvance {border-top:1px solid var(--rule);margin-top:14px;padding-top:7px}
+.otAdvance summary {font-weight:550}
+#otPasswords {margin-top:12px}
+#apiPanel .otConfigFoot,.writerFoot {justify-content:space-between;gap:8px}
+.otInfo {font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.otInfo.bad {color:#993d28}
+.otInfo.good {color:#12604a}
+.otInfo.busy {color:var(--green)}
+.otInfo.busy::before {content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid #bfd7c9;border-top-color:var(--green);border-radius:100%;vertical-align:-2px;animation:turn 1s linear infinite}
+@keyframes turn {to {transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.otInfo.busy::before {animation:none}}
+#otMessage:not(:empty),#writerProblem:not(:empty) {padding:11px 13px;border-radius:7px;background:#f5f3eb;margin-top:11px}
+#apiPanel #otMessage:not(:empty) {flex:none;max-height:15dvh;overflow:auto;margin:0;border-radius:0;padding:10px 22px}
+#otMessage.bad,#writerProblem.bad {background:#fff0e6}
+#otMessage.good {background:var(--mint)}
+.aiBody {padding:18px 22px}
+.aiTop {margin-bottom:13px}
+.aiTop select {width:43%;font-size:13px;min-height:35px;padding:6px 8px}
+.modelStrip {display:flex;align-items:center;min-width:0;gap:6px}
+#writerModel {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}
+#writerNotice {color:#506a62;background:#eff4ef;padding:11px 22px;max-height:15dvh;overflow:auto;flex:none}
+#writerNotice:empty {display:none}
+#writerNotice.bad {background:#fbefe5;color:var(--danger)}
+#writerPanel .writerFoot {justify-content:flex-end}
+#writerPanel #writerResult {background:white;line-height:1.85}
+.contextLine {margin:5px 0 3px}
+.contextLine .plain {padding-left:0}
+.sendPreview,.currentText p {font-size:13px;max-height:170px}
+.outputHead {margin:14px 0 10px}
+.outputHead .viewSwitch button {padding:4px 9px;font-size:13px;min-height:27px}
+.resultRow {display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line2);cursor:pointer}
+.resultRow input {margin-top:4px}
+.resultRow>span {min-width:0}
+.resultRow b {margin-left:9px}
+.resultRow small {display:block;font-weight:400;line-height:1.7;margin-top:5px}
+#apiPanel .otConfigFoot {gap:5px}
+@media(max-width:580px){
+  #apiPanel[open],#writerPanel[open] {max-height:96dvh}
+  .otPair {gap:6px}
+  .otPair .line {font-size:13px;padding:7px}
+  .otPair .line svg {display:none}
+  .otConfigFoot .actions {gap:3px}
+  .otConfigFoot .actions:first-child:empty {display:none}
+  #apiPanel .dialogHead h2,#writerPanel .dialogHead h2 {font-size:20px}
+  #apiPanel .dialogBody input:not([type="checkbox"]),#apiPanel select {font-size:16px}
+  #apiPanel .dialogBody {padding:14px}
+  .aiBody {padding:14px}
+  .aiTop {flex-wrap:wrap}
+  .aiTop select {width:100%}
+  .modelStrip {width:100%;justify-content:space-between}
+  .contextLine .checkLine {font-size:13px}
+  #writerNotice {padding:9px 14px}
+  #writerPanel #writerResult {height:215px}
+}
+.providerTabs {margin-bottom:14px}
+#apiPanel .providerTabs button {min-height:34px}
+#gatewayUrl {overflow-wrap:anywhere;min-width:0}
+.gatewayBrand {gap:12px;flex-wrap:wrap;border-color:var(--line2)}
+#apiPanel #gatewayUrl {font-size:12px}
+#apiPanel #keyNotice:empty {display:none}
+#apiPanel #keyLabel {margin-top:14px}
+@media(max-width:480px) {
+  #apiPanel .providerTabs button {padding-inline:4px;font-size:13px}
+  #apiPanel .otConfigFoot {flex-wrap:wrap}
+  #apiPanel .otConfigFoot .actions:last-child {margin-left:auto}
+  #apiPanel .otConfigFoot button {padding-inline:7px}
+}
+
+.approveEndpoint {margin-top:9px;width:100%}
+#activeService {display:inline-block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;border-radius:6px;background:var(--mint);color:var(--deep);font-size:12px}
+@media(max-width:860px){#activeService {max-width:96px}}
+@media(max-width:720px){#activeService {display:none}}

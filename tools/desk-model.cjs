@@ -5,6 +5,7 @@ function createDeskModel(ratios) {
   const kinds = ['写作技巧','编剧技巧','提示词']
   const sections = ['','','角色','剧集','场景','道具','分镜','']
   const prefixes = {角色:'C',场景:'S',道具:'P'}
+  const required={剧本:['剧名'],角色:['姓名','外貌'],场景:['地点','时段','提示词'],道具:['名称','提示词'],剧集:['剧本'],分镜:['场景','图片提示词','视频提示词']}
   const shapes = {
     角色:{编号:'',姓名:'',戏份:'配角',小传:'',性格:'',外貌:'',声音:'',四视图提示词:''},
     场景:{编号:'',首集:1,地点:'',时段:'',提示词:'',四视图提示词:''},
@@ -60,8 +61,7 @@ function createDeskModel(ratios) {
       }
     }
     if(!partial) {
-      const required={角色:['姓名','外貌'],场景:['地点','时段','提示词'],道具:['名称','提示词'],剧集:['剧本'],分镜:['场景','图片提示词','视频提示词']}
-      for(const key of required[kind]) fail(row[key].trim(),label+' 缺少「'+key+'」。未定稿的材料可先放入阶段笔记。')
+      for(const key of required[kind]) fail(row[key].trim(),label+' 缺少「'+key+'」。')
     }
     return row
   }
@@ -83,13 +83,13 @@ function createDeskModel(ratios) {
   function loadWork(raw) {
     const out=newWork()
     fail(record(raw),'请选择项目底稿或中文创作稿 JSON。')
-    fail(!raw.drama,'这是 LocalMiniDrama 原生项目，请选择手册保存的底稿或中文创作稿。')
+    fail(!raw.drama,'这是 LocalMiniDrama 原生项目，请选择剧本底稿或中文创作稿。')
     const wrapped=own(raw,'format')
     if(wrapped) {
-      fail(raw.format===out.format && raw.version===out.version,'无法识别该底稿版本。个人库文件请从「备份与导入」导入。')
+      fail(raw.format===out.format && raw.version===out.version,'无法识别该底稿版本。个人库文件请从「提示词库」导入。')
       fields(raw,out,'底稿')
       for(const [stage,note] of Object.entries(raw.notes||{})){
-        fail(stages.includes(stage)&&typeof note==='string','阶段笔记格式不正确。')
+        fail(stages.includes(stage)&&typeof note==='string','创作笔记格式不正确。')
         out.notes[stage]=note
       }
       for(const [id,values] of Object.entries(raw.inputs||{})){
@@ -217,7 +217,7 @@ function createDeskModel(ratios) {
     }
     return out.join('\n\n')+'\n'
   }
-  return {authorHandbook,stages,kinds,sections,prefixes,shapes,newWork,fail,decode,stageRows,loadWork,syncCounters,nextCode,blankRow,variables,compose,emptyLibrary,validateItem,mergeLibrary}
+  return {authorHandbook,stages,kinds,sections,prefixes,shapes,required,newWork,fail,decode,stageRows,loadWork,syncCounters,nextCode,blankRow,variables,compose,emptyLibrary,validateItem,mergeLibrary}
 }
 
 module.exports = createDeskModel

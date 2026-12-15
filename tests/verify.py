@@ -4,6 +4,8 @@ import re
 import subprocess
 import tempfile
 import zipfile
+import base64
+import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +30,9 @@ def read_json(path):
 def main():
     node("tools/build.cjs", "--check")
     node("tests/model.cjs")
+    node("tests/episodes.cjs")
+    node("tests/onetoken.cjs")
+    node("tests/providers.cjs")
     for name in ["README.md", "skills/" + SKILL + "/SKILL.md"]:
         doc = ROOT / name
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
@@ -44,8 +49,18 @@ def main():
         assert book.testzip() is None and book.namelist() == ["index.html"]
         assert book.read("index.html") == (ROOT / "index.html").read_bytes()
         html = book.read("index.html").decode()
-        assert "connect-src 'none'" in html
-        assert html.count("<script>") == html.count("</script>") == 1
+        assert "https://api.onetoken.love/v1/" in html and "https://api.deepseek.com/models" in html
+        assert "connect-src https: " not in html and "connect-src *" not in html
+        assert "default-src 'none'" in html
+        scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+        assert all(name in html for name in ["AI 生成本集", "保存本集", "AI 生成分镜", "替换并保存"])
+        assert "BOOT_SHA256" not in html and "SCRIPT_SHA256" not in html
+        for script in scripts:
+            digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+            assert f"'sha256-{digest}'" in html.split("<script>", 1)[0]
+        assert 'id="apiSettings"' in html and 'id="writerPanel"' in html
+        assert not re.search(r"\b(?:sk-|otk-)[A-Za-z0-9_-]{18,}", html)
+        assert html.count("<script>") == html.count("</script>") == 2
         assert not re.search(r"<(?:script|img|link|iframe)\b[^>]*\b(?:src|href)\s*=", html, re.I)
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)

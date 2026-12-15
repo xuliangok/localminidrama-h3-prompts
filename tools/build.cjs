@@ -2,6 +2,7 @@
 const fs=require('node:fs')
 const path=require('node:path')
 const {Script}=require('node:vm')
+const {createHash}=require('node:crypto')
 const root=path.join(__dirname,'..')
 const skill='skills/localminidrama-writer'
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n')
@@ -17,6 +18,9 @@ const write=(file,value)=>{
 }
 const {zipFiles,ratios}=require('../skills/localminidrama-writer/scripts/pack.cjs')
 const createDeskModel=require('./desk-model.cjs')
+const createTextGateway=require('./onetoken.cjs')
+const createConnectionPolicy=require('./connect-policy.cjs')
+const createEpisodeBooks=require('./episodes.cjs')
 const model=createDeskModel(ratios)
 const catalog=JSON.parse(read('library.json'))
 const ids=new Set()
@@ -54,14 +58,22 @@ write('downloads/handbook.md',handbook)
 const base=read(skill+'/scripts/pack.cjs')
 const core=base.match(/\/\/ BEGIN BROWSER CORE\n([\s\S]*?)\/\/ END BROWSER CORE/)[1]
 const contents={
-  STYLE:read('tools/style.css'),CORE:core,MODEL:createDeskModel.toString(),
+  POLICY:createConnectionPolicy.toString(),
+  STYLE:read('tools/style.css')+'\n'+read('tools/onetoken.css'),CORE:core,
+  MODEL:[createDeskModel,createTextGateway,createEpisodeBooks].map(f=>f.toString()).join('\n'),
   DATA:JSON.stringify(catalog).replace(/</g,'\\u003c')+';\nconst skillPackage='+JSON.stringify(packageFiles).replace(/</g,'\\u003c')+';',
-  APP:read('tools/app.js')
+  APP:['onetoken-ui','episode-ai','editor','library','app'].map(name=>read('tools/'+name+'.js')).join('\n')
 }
-const html=read('tools/shell.html').replace(/\/\*__([A-Z]+)__\*\//g,(_,key)=>contents[key])
-const script=html.match(/<script>([\s\S]*)<\/script>/)[1]
+const document=read('tools/shell.html').replace(/\/\*__([A-Z]+)__\*\//g,(_,key)=>contents[key]).replace(/\r\n/g,'\n')
+const scripts=[...document.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1])
+if(scripts.length!==2||(document.match(/<\/script>/gi)||[]).length!==2)throw new Error('页面脚本标签异常')
+const hash=value=>createHash('sha256').update(value).digest('base64')
+const [bootstrap,script]=scripts
 new Script(script,{filename:'index.html'})
-if((html.match(/<\/script>/gi)||[]).length!==1)throw new Error('页面脚本标签异常')
+const digest=hash(script)
+const header=bootstrap.replace('SCRIPT_SHA256',()=>digest)
+new Script(header,{filename:'connect-policy.js'})
+const html=document.replaceAll('SCRIPT_SHA256',()=>digest).replace('BOOT_SHA256',()=>hash(header))
 write('index.html',html)
 write('downloads/localminidrama-writer.zip',zipFiles(packageFiles,stamp))
 write('downloads/writing-desk.zip',zipFiles([['index.html',html]],stamp))
