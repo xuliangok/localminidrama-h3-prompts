@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 URL = (ROOT / "index.html").as_uri()
 TITLE = "书页里的来信"
 TOKEN = "fake-series-test"

@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DS = "https://api.deepseek.com"
 OT = "https://api.onetoken.love/v1"
 CUSTOM = "https://writer.example.test/openai/v1"

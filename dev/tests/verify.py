@@ -8,13 +8,14 @@ import base64
 import hashlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+DEV = Path(__file__).resolve().parents[1]
+ROOT = DEV.parent
 SKILL = "localminidrama-writer"
 
 
 def node(*args, ok=True):
     run = subprocess.run(
-        ["node", *map(str, args)], cwd=ROOT, encoding="utf-8",
+        ["node", *map(str, args)], cwd=DEV, encoding="utf-8",
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )
     if (run.returncode == 0) != ok:
@@ -34,22 +35,21 @@ def main():
     node("tests/series.cjs")
     node("tests/onetoken.cjs")
     node("tests/providers.cjs")
-    for name in ["README.md", "skills/" + SKILL + "/SKILL.md"]:
-        doc = ROOT / name
+    for doc in [ROOT / "README.md", DEV / "README.md", DEV / "skills" / SKILL / "SKILL.md"]:
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
             if target.startswith(("https://", "#")):
                 continue
             file = re.split("[#?]", target)[0]
             assert (doc.parent / file).is_file(), target
-    files = ROOT / "downloads"
+    files = DEV / "downloads"
     assert {x.name for x in files.iterdir() if x.is_file()} == {
         "writing-desk.zip", SKILL + ".zip", "handbook.md"
     }
     assert len(re.findall(r"^### [WSP]\d\d · ", (files / "handbook.md").read_text(encoding="utf-8"), re.M)) == 64
     with zipfile.ZipFile(files / "writing-desk.zip") as book:
         assert book.testzip() is None and book.namelist() == ["index.html"]
-        assert book.read("index.html") == (ROOT / "index.html").read_bytes()
-        html = book.read("index.html").decode()
+        html = book.read("index.html").decode("utf-8")
+        assert html == (ROOT / "index.html").read_text(encoding="utf-8")
         assert "https://api.onetoken.love/v1/" in html and "https://api.deepseek.com/models" in html
         assert "connect-src https: " not in html and "connect-src *" not in html
         assert "default-src 'none'" in html
@@ -74,7 +74,7 @@ def main():
         with zipfile.ZipFile(files / (SKILL + ".zip")) as package:
             assert set(package.namelist()) == expected and package.testzip() is None
             for name in expected:
-                assert package.read(name) == (ROOT / "skills" / name).read_bytes()
+                assert package.read(name) == (DEV / "skills" / name).read_bytes()
             package.extractall(tmp)
         tool = tmp / SKILL / "scripts/pack.cjs"
         data = {"剧名": "字段校验", "画幅": "9:16", "剧集": [{"集号": 1, "剧本": "占位\n换行"}]}

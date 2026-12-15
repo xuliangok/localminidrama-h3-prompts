@@ -1,10 +1,10 @@
 # 我的剧本 · LocalMiniDrama
 
-**[下载离线编辑器](downloads/writing-desk.zip?raw=true)**　·　[64 条写作与编剧技巧](downloads/handbook.md)　·　[下载通用 Skill](downloads/localminidrama-writer.zip?raw=true)
+**[下载离线编辑器](dev/downloads/writing-desk.zip?raw=true)**　·　[64 条写作与编剧技巧](dev/downloads/handbook.md)　·　[下载通用 Skill](dev/downloads/localminidrama-writer.zip?raw=true)
 
-解压后双击 `index.html`。左侧选剧本和集数，中间写本集，右侧管理人物、场景和道具。手写、保存和导出都能离线完成。
+**双击根目录的 `index.html` 即可使用。** 下载离线包后请先解压。网页已内置提示词库，日常使用只需这一个文件。手写、保存和导出支持离线操作，AI 生成需要配置文字接口。
 
-![左侧生成整剧，中间编辑本集，右侧管理资产](workbench.png)
+![左侧生成整剧，中间编辑本集，右侧管理资产](dev/workbench.png)
 
 ## 从一句故事到整剧 ZIP
 
@@ -44,24 +44,9 @@ AI 按钮会向所选服务发送相关材料，可能产生费用。整剧会�
 <summary>保管剧本与个人写法</summary>
 
 - 浏览器自动保存。更换电脑、移动网页或清除数据前，请下载每本剧本的「保存底稿」和「提示词库」中的个人备份。可从「更多工具」导入。底稿是明文 JSON，包含文稿、候选稿、分集关联、整剧大纲、衔接记录和笔记，请妥善保存。
-- 在「提示词库」中可收藏、改写、备份或分享个人版 Skill。内置内容来自 [library.json](library.json)。
+- 在「提示词库」中可收藏、改写、备份或分享个人版 Skill。内置内容来自 [library.json](dev/library.json)。
 - 项目 ZIP 根目录仅有 v1.4 的 `project.json`。单集包从第一集重新编号，只带该集使用的资产。接口设置、密钥、备选稿和个人库均不写入项目 ZIP。
 
 </details>
 
-<details>
-<summary>维护与验证</summary>
-
-使用 Node.js 18+ 和 Python 3。浏览器测试需安装 Python Playwright 与 Chromium，接口使用模拟回复。
-
-```sh
-node tools/build.cjs
-python tests/verify.py
-python tests/writer_ui.py
-python tests/episode_creation.py
-python tests/series_ui.py
-```
-
-手册参考飞书《短剧编剧技巧》中的情绪、动作、因果与对白讨论，以及 [awesome-minimax-h3-prompts](https://github.com/xianyu110/awesome-minimax-h3-prompts) 的分类方式。条目与工具围绕 LocalMiniDrama 的前期文字工作重新编写。
-
-</details>
+源码、测试和打包工具统一放在 `dev/`，详见[开发说明](dev/README.md)。

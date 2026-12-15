@@ -3,14 +3,19 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {Script}=require('node:vm')
 const {createHash}=require('node:crypto')
-const root=path.join(__dirname,'..')
+const devDir=path.join(__dirname,'..')
+const editor=path.join(devDir,'..','index.html')
 const skill='skills/localminidrama-writer'
-const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n')
+const read=file=>fs.readFileSync(path.join(devDir,file),'utf8').replace(/\r\n/g,'\n')
 const write=(file,value)=>{
-  const dest=path.join(root,file)
+  const dest=file==='index.html'?editor:path.join(devDir,file)
   const bytes=Buffer.from(value)
   if(process.argv.includes('--check')){
-    if(!fs.existsSync(dest)||!fs.readFileSync(dest).equals(bytes))throw new Error('生成文件需要更新 '+file)
+    // Windows checkouts may use CRLF for the root HTML, outside dev/.gitattributes.
+    const current=fs.existsSync(dest)&&(dest===editor
+      ?fs.readFileSync(dest,'utf8').replace(/\r\n/g,'\n')===value
+      :fs.readFileSync(dest).equals(bytes))
+    if(!current)throw new Error('生成文件需要更新 '+file)
   }else{
     fs.mkdirSync(path.dirname(dest),{recursive:true})
     fs.writeFileSync(dest,bytes)
