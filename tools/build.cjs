@@ -21,6 +21,7 @@ const createDeskModel=require('./desk-model.cjs')
 const createTextGateway=require('./onetoken.cjs')
 const createConnectionPolicy=require('./connect-policy.cjs')
 const createEpisodeBooks=require('./episodes.cjs')
+const createSeries=require('./series.cjs')
 const model=createDeskModel(ratios)
 const catalog=JSON.parse(read('library.json'))
 const ids=new Set()
@@ -59,10 +60,10 @@ const base=read(skill+'/scripts/pack.cjs')
 const core=base.match(/\/\/ BEGIN BROWSER CORE\n([\s\S]*?)\/\/ END BROWSER CORE/)[1]
 const contents={
   POLICY:createConnectionPolicy.toString(),
-  STYLE:read('tools/style.css')+'\n'+read('tools/onetoken.css'),CORE:core,
-  MODEL:[createDeskModel,createTextGateway,createEpisodeBooks].map(f=>f.toString()).join('\n'),
+  STYLE:read('tools/style.css')+'\n'+read('tools/onetoken.css')+'\n'+read('tools/series.css'),CORE:core,
+  MODEL:[createDeskModel,createTextGateway,createEpisodeBooks,createSeries].map(f=>f.toString()).join('\n'),
   DATA:JSON.stringify(catalog).replace(/</g,'\\u003c')+';\nconst skillPackage='+JSON.stringify(packageFiles).replace(/</g,'\\u003c')+';',
-  APP:['onetoken-ui','episode-ai','editor','library','app'].map(name=>read('tools/'+name+'.js')).join('\n')
+  APP:['onetoken-ui','episode-ai','editor','library','series-ui','app'].map(name=>read('tools/'+name+'.js')).join('\n')
 }
 const document=read('tools/shell.html').replace(/\/\*__([A-Z]+)__\*\//g,(_,key)=>contents[key]).replace(/\r\n/g,'\n')
 const scripts=[...document.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1])

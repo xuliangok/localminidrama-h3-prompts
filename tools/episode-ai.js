@@ -14,6 +14,11 @@ const hints={
 const specialist={剧本:'P17',标题:'P03',简介:'P07',姓名:'W04',性格:'P09',声音:'P11',外貌:'P12',小传:'S07',四视图提示词:'P13',图片提示词:'P28',视频提示词:'P29',对白:'W07',动作:'S13',运镜:'S14'}
 function hintFor(target){
   const {field,kind}=target
+  if(kind==='整剧'){
+    if(target.context.n)return '只写指定集的'+field+'，承接上一集并为下一集留出衔接，遵循全剧主线。'
+    if(field==='主线')return '简述全剧的主线、人物关系、转折和结局，保持各集因果一致。'
+    return field==='剧名'?'仅给一个短剧名。':'写简洁的全剧故事简介，突出人物目标、冲突和结局方向。'
+  }
   if(kind==='模板'){
     if(field==='提示词')return '写一条简短可复用的中文提示词，用 {{参数名}} 标出可替换的输入。不要实际执行这条提示词。'
     return '仅编写这个创作模板中的指定字段，保持通用，不写具体剧本。'
@@ -47,6 +52,7 @@ function requestMaterial(w){
   const t=w.target,ep=episodeNow()
   if(t?.kind==='模板')return {编辑中的写法:t.data}
   if(t?.kind==='参数')return {名称:t.title,当前填写:t.data[t.field]}
+  if(t?.kind==='整剧')return seriesFieldMaterial(t)
   if(t?.kind==='剧本')return {剧本资料:t.data}
   const info={剧名:draft.剧名,全剧简介:draft.简介,画幅:draft.画幅,画风:draft.画风}
   if(t?.kind==='笔记')return {...info,当前笔记:t.data[t.field]}
@@ -98,6 +104,7 @@ function generationText(){
     if(w.mode==='assets')return ['W04','S11','W10'].map(getItem)
     if(w.mode==='shots')return ['S13','S14','P29'].map(getItem)
     if(t.kind==='模板'||t.kind==='参数')return []
+    if(t.kind==='整剧')return (t.context.n?['S05','S10']:['S01','S04']).map(getItem)
     if(t.field==='剧本')return ['S08','S09','W06','W07'].map(getItem)
     if(t.field==='简介')return (t.kind==='剧本'?['S01','S04']:['S05','S10']).map(getItem)
     const bonus={角色:'W04',场景:'S11',道具:'W10',分镜:'S13'}

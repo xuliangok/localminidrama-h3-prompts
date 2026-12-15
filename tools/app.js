@@ -65,6 +65,7 @@ function download(filename,content,type='application/json') {
 }
 
 const B=createEpisodeBooks(M)
+const S=createSeries(M,B)
 const $bookKey='lmd-author.books.2',$oldKey='lmd-author.projects.1',libKey='lmd-author.library.1'
 const labels=B.names,art={角色:'user',场景:'place',道具:'box'}
 const saved=new Map(),blocked=new Set(),problems=new Set()
@@ -89,6 +90,7 @@ function notifyError(e){
   const s=e?.message||String(e)
   if(configPanel.open)setInfo('#otMessage',s,'bad')
   else if(writerPanel.open)setInfo('#writerNotice',s,'bad')
+  else if(seriesPanel.open)seriesNotice(s,'bad')
   else if(modal.open&&$('#dialogError')){$('#dialogError').textContent=s;$('#dialogError').focus()}
   else toast(s)
 }
@@ -129,7 +131,7 @@ function selectBook(id){
 }
 function blankBook(b){
   const d=b.work.draft
-  return !d.剧名&&!d.画风&&!d.简介&&d.画幅==='9:16'&&!Object.keys(b.work.notes).length&&!Object.keys(b.work.inputs).length&&!Object.keys(b.history).length&&d.剧集.length===1&&!d.剧集[0].标题&&!d.剧集[0].简介&&!d.剧集[0].剧本&&!d.剧集[0].分镜.length&&!B.kinds.some(k=>d[k].length)
+  return !b.series&&!d.剧名&&!d.画风&&!d.简介&&d.画幅==='9:16'&&!Object.keys(b.work.notes).length&&!Object.keys(b.work.inputs).length&&!Object.keys(b.history).length&&d.剧集.length===1&&!d.剧集[0].标题&&!d.剧集[0].简介&&!d.剧集[0].剧本&&!d.剧集[0].分镜.length&&!B.kinds.some(k=>d[k].length)
 }
 function installBook(content){
   const id=uid()
@@ -153,7 +155,7 @@ function restoreWorkspace(){
         library=raw
       }else{
         fail(Array.isArray(raw?.list)&&raw.list.length,'本机没有可用的剧本。')
-        const list=raw.list.map(p=>({id:p.id,content:B.load(p.content)}))
+        const list=raw.list.map(p=>({id:p.id,content:S.load(p.content)}))
         fail(list.every(p=>/^U[a-f0-9]+$/.test(p.id))&&new Set(list.map(p=>p.id)).size===list.length,'剧本索引异常。')
         shelf={list,active:raw.active}
       }
@@ -219,6 +221,7 @@ function updateBinding(target,persistValue=true){
   $('[data-restore]',box).hidden=record?.before===undefined
   if($('.length',box))$('.length',box).textContent=wordCount(value)+' 字'
   if(target.kind==='参数'&&persistValue)saveParameters()
+  if(target.kind==='整剧'&&persistValue)seriesEdit(target)
   if(!target.aux){
     if(persistValue)persist()
     const row=$('.episodeRow.current')
@@ -249,6 +252,7 @@ function episodeSidebar(){
   return `<aside class="leftRail">
     <div class="bookHead"><label for="project">剧本</label>${btn('new-book','新建剧本','plus','plain smallBtn')}</div>
     <div class="bookSelect"><select id="project" aria-label="选择剧本">${episodeOptions()}</select>${btn('settings','','gear','square','aria-label="剧本设置" title="剧本设置"')}</div>
+    ${seriesButton()}
     <div class="railCaption"><b>剧集</b><span>${draft.剧集.length} 集</span></div>
     <div class="episodeRows">${draft.剧集.map(ep=>`<button type="button" class="episodeRow${book.active===ep.集号?' current':''}" data-episode="${ep.集号}" ${book.active===ep.集号?'aria-current="page"':''}>
       <span class="epFlag ${ep.剧本.trim()?'written':''}">${icon('file')}</span><span class="epLabel">${B.label(ep.集号)}</span><span class="epTitle">${esc(ep.标题)}</span>
@@ -362,6 +366,7 @@ function exportZip(single){
 }
 
 const actions={
+  ...seriesActions,
   'ot-config':apiConfig,'ot-close-config':configClose,'ot-list':()=>runConfig(listModels),
   'ot-unlock':()=>runConfig(unlockKey),'ot-save':()=>runConfig(saveConfig),'ot-clear':clearConnection,
   'ot-lock':lockConnection,'approve-custom':approveCustom,
@@ -458,13 +463,16 @@ document.addEventListener('change',async e=>{
 modal.addEventListener('cancel',e=>{e.preventDefault();checkEditClose()})
 window.addEventListener('storage',e=>{
   for(const key of [libKey,$bookKey]){
-    if((e.key===null||e.key===key)&&e.newValue!==saved.get(key))pause(key)
+    if((e.key===null||e.key===key)&&e.newValue!==saved.get(key)){
+      pause(key)
+      if(key===$bookKey)interruptSeries('其他窗口已修改剧本，请备份本页后刷新。')
+    }
   }
 })
 window.addEventListener('beforeunload',e=>{
-  if(problems.size||writing?.request||(overlay?.saved&&pretty(overlay.saved)!==pretty(overlay.row))){e.preventDefault();e.returnValue=true}
+  if(problems.size||seriesSession?.busy||writing?.request||(overlay?.saved&&pretty(overlay.saved)!==pretty(overlay.row))){e.preventDefault();e.returnValue=true}
 })
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 restoreWorkspace()
-initConnection()
 draw()
+initConnection()

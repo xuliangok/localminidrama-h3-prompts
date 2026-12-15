@@ -18,6 +18,7 @@ function setInfo(selector,text='',state=''){
   el.className='otInfo '+state
 }
 function connStatus(){
+  if(seriesPanel.open)refreshSeriesModel()
   const el=$('#apiSettings')
   const state=serviceName()+' · '+configState()
   el.dataset.state=configured()?'ready':vault?'locked':'new'
@@ -70,6 +71,7 @@ function initConnection(){
   try{
     if(approvedEndpoint()&&sessionStorage.getItem(reopenKey)===networkPolicy.custom){
       sessionStorage.removeItem(reopenKey)
+      try{reopenSeriesDialog()}catch{}
       renderConfig('custom')
     }
   }catch{}
@@ -201,6 +203,7 @@ function approveCustom(){
   const warning=localStorage.getItem(networkPolicy.key)?'将替换上一个自定义地址和它的密钥。':''
   if(!confirm('仅启用以下自定义接口？\n'+address+'\n'+warning+'页面将刷新，未保存的临时密钥会释放。'))return
   try{
+    rememberSeriesDialog()
     sessionStorage.setItem(reopenKey,address)
     localStorage.setItem(networkPolicy.key,address)
     localStorage.removeItem(storageKey('custom'))
@@ -347,6 +350,7 @@ function clearConnection(){
 window.addEventListener('storage',e=>{
   if(e.key!==null&&e.key!==networkPolicy.key&&e.key!==selectedKey&&!Object.keys(gateway.providers).some(id=>e.key===storageKey(id)))return
   if(configPanel.open)configClose()
+  interruptSeries('其他窗口更改了接口配置，请核对后继续。')
   initConnection()
   if(writerPanel.open)setInfo('#writerNotice','其他窗口已更改接口设置，发起新请求前请重新配置或解锁。')
 })

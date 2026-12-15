@@ -128,6 +128,13 @@ function createEpisodeBooks(M){
     fail(idx!==-1,'找不到这条资产。')
     rows.splice(idx,1)
     delete book.links[id]
+    if(book.series?.approved){
+      delete book.series.aliases[id]
+      for(const plan of book.series.outline){
+        plan.资产=plan.资产.filter(code=>code!==id)
+        if(plan.record)delete plan.record.状态[id]
+      }
+    }
     forgetHistory(book,'asset.'+id)
   }
   function moveHistory(book,pattern,deleted){
@@ -144,6 +151,13 @@ function createEpisodeBooks(M){
     const eps=rowsOf(book,'剧集')
     fail(validIndex(n,eps.length)&&eps.length>1,'剧本至少保留一集。')
     eps.splice(n-1,1)
+    if(book.series?.approved&&n<=book.series.count){
+      const plan=book.series
+      plan.outline.splice(n-1,1)
+      plan.outline.forEach((item,i)=>item.集号=i+1)
+      plan.count=plan.outline.length
+      if(!plan.count)delete book.series
+    }
     eps.forEach((e,i)=>e.集号=i+1)
     for(const k of kinds)for(const asset of [...rowsOf(book,k)]){
       const id=asset.编号,link=book.links[id]
@@ -253,6 +267,17 @@ function createEpisodeBooks(M){
   function native(book,single,convertDraft){
     const draft=snapshot(book,single)
     const result=convertDraft(draft)
+    if(book.series?.approved){
+      const {count,seconds}=book.series
+      const targets=result.data.episodes.map((episode,i)=>{
+        const number=single?book.active:i+1
+        if(number>count)return null
+        // LocalMiniDrama stores the episode duration in whole minutes, shot durations in seconds.
+        if(!episode.storyboards.length)episode.duration=Math.ceil(seconds/60)
+        return seconds
+      })
+      if(targets.some(Boolean))result.data.drama.metadata.lmd_author_target_seconds=targets
+    }
     const indices=predicate=>Object.fromEntries(kinds.map(k=>[M.prefixes[k],draft[k].map((r,i)=>predicate(book.links[r.编号])?i:-1).filter(i=>i!==-1)]))
     // Extra metadata retains the editor's per-episode assignments. Standard references still use the native indices.
     result.data.drama.metadata.lmd_author_assets={

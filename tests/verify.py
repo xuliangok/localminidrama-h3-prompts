@@ -31,6 +31,7 @@ def main():
     node("tools/build.cjs", "--check")
     node("tests/model.cjs")
     node("tests/episodes.cjs")
+    node("tests/series.cjs")
     node("tests/onetoken.cjs")
     node("tests/providers.cjs")
     for name in ["README.md", "skills/" + SKILL + "/SKILL.md"]:

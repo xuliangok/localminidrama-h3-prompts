@@ -197,7 +197,7 @@ function applyImport(){
     return showLibrary('mine')
   }
   if(k==='work'){
-    installBook(B.load(raw))
+    installBook(S.load(raw))
   }else{
     const test=B.clone(book)
     const dest=k==='分镜'?B.current(test).分镜:test.work.draft[k]
