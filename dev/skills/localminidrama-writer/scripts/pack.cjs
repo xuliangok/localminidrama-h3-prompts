@@ -176,9 +176,10 @@ function zipFiles(entries,when){
   const date=((stamp.getUTCFullYear()-1980)<<9)|((stamp.getUTCMonth()+1)<<5)|stamp.getUTCDate()
   const seen=new Set()
   const files=entries.map(([filename,content])=>{
-    check(/^[A-Za-z0-9_./-]+$/.test(filename)&&filename.split('/').every(x=>x&&x!=='.'&&x!=='..')&&!seen.has(filename),'压缩包文件路径冲突。')
+    check(/^[A-Za-z0-9_\u3400-\u4DBF\u4E00-\u9FFF./-]+$/.test(filename)&&filename.split('/').every(x=>x&&x!=='.'&&x!=='..')&&!seen.has(filename),'压缩包文件路径冲突。')
     seen.add(filename)
     const name=encoder.encode(filename),body=encoder.encode(content)
+    check(name.length<=0xffff,'压缩包文件名过长。')
     let crc=0xffffffff
     for(const b of body){
       crc^=b

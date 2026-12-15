@@ -84,6 +84,9 @@ for(const ratio of ratios){
 }
 assert.deepEqual(parseDraft('```json\n'+JSON.stringify(d)+'\n```'),d)
 assert.throws(()=>parseDraft('{"drama":{}}'))
+assert.doesNotThrow(()=>zipFiles([['剧本创作台.html','测试']],new Date()))
+assert.throws(()=>zipFiles([['剧本/../文件','x']],new Date()))
+assert.throws(()=>zipFiles([['剧'.repeat(21846),'x']],new Date()),/文件名过长/)
 assert.throws(()=>zipFiles([['../escape','x']],new Date()))
 assert.throws(()=>zipFiles([['a','x'],['a','y']],new Date()))
 console.log('PASS · 方法条目、个人库、阶段追加、文字项目、六种画幅与编号校验')

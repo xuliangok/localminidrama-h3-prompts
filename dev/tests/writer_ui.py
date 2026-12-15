@@ -79,7 +79,7 @@ def check(page):
         assert KEY not in value and PASSPHRASE not in value and "text-test" not in value
         return json.loads(value)
 
-    page.goto((ROOT / "index.html").as_uri())
+    page.goto((ROOT / "剧本创作台.html").as_uri())
     assert not requests and not warnings
     action("new-book")
     field("剧名").fill("分集测试")
@@ -239,7 +239,7 @@ def check_legacy(page):
     page.on("pageerror", lambda e: failures.append(str(e)))
     page.route("https://**/*", lambda r: r.abort())
     page.set_default_timeout(4000)
-    page.goto((ROOT / "index.html").as_uri())
+    page.goto((ROOT / "剧本创作台.html").as_uri())
     old = {"active": "Uabc", "list": [
         {"id": "Uabc", "content": {
             "format": "lmd-work", "version": 1,

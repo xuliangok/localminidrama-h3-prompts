@@ -2,7 +2,7 @@
 
 **[下载离线编辑器](dev/downloads/writing-desk.zip?raw=true)**　·　[64 条写作与编剧技巧](dev/downloads/handbook.md)　·　[下载通用 Skill](dev/downloads/localminidrama-writer.zip?raw=true)
 
-**双击根目录的 `index.html` 即可使用。** 下载离线包后请先解压。网页已内置提示词库，日常使用只需这一个文件。手写、保存和导出支持离线操作，AI 生成需要配置文字接口。
+**双击根目录的 `剧本创作台.html` 即可使用。** 下载离线包后请先解压。网页已内置提示词库，日常使用只需这一个文件。手写、保存和导出支持离线操作，AI 生成需要配置文字接口。
 
 ![左侧生成整剧，中间编辑本集，右侧管理资产](dev/workbench.png)
 

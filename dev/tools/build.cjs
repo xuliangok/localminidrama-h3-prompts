@@ -4,11 +4,12 @@ const path=require('node:path')
 const {Script}=require('node:vm')
 const {createHash}=require('node:crypto')
 const devDir=path.join(__dirname,'..')
-const editor=path.join(devDir,'..','index.html')
+const editorName='剧本创作台.html'
+const editor=path.join(devDir,'..',editorName)
 const skill='skills/localminidrama-writer'
 const read=file=>fs.readFileSync(path.join(devDir,file),'utf8').replace(/\r\n/g,'\n')
 const write=(file,value)=>{
-  const dest=file==='index.html'?editor:path.join(devDir,file)
+  const dest=file===editorName?editor:path.join(devDir,file)
   const bytes=Buffer.from(value)
   if(process.argv.includes('--check')){
     // Windows checkouts may use CRLF for the root HTML, outside dev/.gitattributes.
@@ -75,12 +76,12 @@ const scripts=[...document.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1
 if(scripts.length!==2||(document.match(/<\/script>/gi)||[]).length!==2)throw new Error('页面脚本标签异常')
 const hash=value=>createHash('sha256').update(value).digest('base64')
 const [bootstrap,script]=scripts
-new Script(script,{filename:'index.html'})
+new Script(script,{filename:editorName})
 const digest=hash(script)
 const header=bootstrap.replace('SCRIPT_SHA256',()=>digest)
 new Script(header,{filename:'connect-policy.js'})
 const html=document.replaceAll('SCRIPT_SHA256',()=>digest).replace('BOOT_SHA256',()=>hash(header))
-write('index.html',html)
+write(editorName,html)
 write('downloads/localminidrama-writer.zip',zipFiles(packageFiles,stamp))
-write('downloads/writing-desk.zip',zipFiles([['index.html',html]],stamp))
+write('downloads/writing-desk.zip',zipFiles([[editorName,html]],stamp))
 console.log(`${ids.size} 条手册内容 · 独立 HTML · 离线版 ZIP · Skill ZIP`)

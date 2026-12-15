@@ -63,7 +63,7 @@ def check(page):
 
     page.route("https://**/*", mock)
     page.route("http://**/*", mock)
-    page.goto((ROOT / "index.html").as_uri())
+    page.goto((ROOT / "剧本创作台.html").as_uri())
 
     def action(name):
         panel = next((p + " " for p in ["#apiPanel", "#writerPanel", "#modal"]

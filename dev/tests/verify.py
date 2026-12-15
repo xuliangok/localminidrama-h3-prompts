@@ -10,6 +10,7 @@ from pathlib import Path
 
 DEV = Path(__file__).resolve().parents[1]
 ROOT = DEV.parent
+EDITOR = "剧本创作台.html"
 SKILL = "localminidrama-writer"
 
 
@@ -47,9 +48,10 @@ def main():
     }
     assert len(re.findall(r"^### [WSP]\d\d · ", (files / "handbook.md").read_text(encoding="utf-8"), re.M)) == 64
     with zipfile.ZipFile(files / "writing-desk.zip") as book:
-        assert book.testzip() is None and book.namelist() == ["index.html"]
-        html = book.read("index.html").decode("utf-8")
-        assert html == (ROOT / "index.html").read_text(encoding="utf-8")
+        assert book.testzip() is None and book.namelist() == [EDITOR]
+        assert book.getinfo(EDITOR).flag_bits & 0x800  # UTF-8 filename
+        html = book.read(EDITOR).decode("utf-8")
+        assert html == (ROOT / EDITOR).read_text(encoding="utf-8")
         assert "https://api.onetoken.love/v1/" in html and "https://api.deepseek.com/models" in html
         assert "connect-src https: " not in html and "connect-src *" not in html
         assert "default-src 'none'" in html
