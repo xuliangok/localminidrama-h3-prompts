@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>LocalMiniDrama · H3 短剧库与打包台</title>
+<style>
+
+:root{
+  --paper:#f5f3ed;--panel:#fffefa;--fg:#182c29;--soft:#586b66;--edge:#d9ddd4;
+  --green:#10634e;--deep:#12352f;--night:#132e2a;--gold:#ecb553;--alert:#a33728;
+  --mono:Consolas,"Cascadia Mono","SFMono-Regular",monospace;--serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--fg);font:14px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{color:inherit;font:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid var(--edge);background:var(--panel);font-weight:600;border-radius:7px;min-height:38px;padding:7px 14px;transition:background .15s,border-color .15s,color .15s;text-decoration:none;white-space:nowrap}
+button:not(:disabled):hover{background:#eef2eb;border-color:#aebdb2}
+button:disabled{opacity:.46;cursor:not-allowed}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cb8d23;outline-offset:3px}
+textarea:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+svg{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}
+button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+button.primary:not(:disabled):hover{background:#084837;border-color:#084837}
+button.lite{background:transparent;border-color:transparent;font-size:13px;padding:5px 9px;min-height:32px}
+button.lite:not(:disabled):hover{color:var(--green);background:#e3ebe2;border-color:transparent}
+button.text{color:var(--green);background:transparent;border:0;padding:4px 6px;min-height:30px;font-size:13px}
+[hidden]{display:none!important}
+.brand,.bar,.row,.previewTop,.actions,.lead,.links,.side,.counts,.wrap,.inline{display:flex;align-items:center}
+.wrap{width:min(1400px,92%);margin:auto;justify-content:space-between}
+.top{border-bottom:1px solid #d6dad2;background:#fbfaf6}
+.top .wrap{min-height:63px}
+.brand{gap:12px;font:600 17px/1.1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.4px}
+.brand svg{height:32px;width:32px}
+.brand .slash{width:1px;height:18px;background:#cfd5ca;margin:0 5px}
+.brand small{font:500 13px var(--sans);color:var(--soft);letter-spacing:.5px}
+.offline{display:flex;align-items:center;gap:7px;color:var(--green);font-size:12px}
+.offline:before{content:"";width:7px;height:7px;background:#238862;border-radius:50%}
+.links{gap:19px}
+main{width:min(1400px,92%);margin:auto}
+.lead{justify-content:space-between;gap:20px;padding:28px 0 24px}
+h1{font:700 clamp(30px,3.15vw,42px)/1.28 var(--serif);letter-spacing:.01em}
+.lead p{color:var(--soft);margin-top:8px;font-size:14px}
+.lead button{min-height:45px;padding:10px 17px}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:stretch}
+.pane{border-radius:13px;overflow:hidden;display:flex;flex-direction:column;min-width:0;height:clamp(530px,calc(100dvh - 260px),920px);border:1px solid var(--edge);background:var(--panel)}
+.editor{background:var(--night);color:#f4f8ed;border-color:#12352f}
+.bar,.actions,.previewTop{justify-content:space-between;gap:8px;flex:none}
+.bar{min-height:59px;padding:12px 19px;border-bottom:1px solid var(--edge)}
+.editor .bar,.editor .actions{border-color:#ffffff25;background:#183934}
+h2{font-size:16px;line-height:1.45;letter-spacing:.4px;display:flex;align-items:center;gap:11px}
+.num{color:var(--green);font:600 13px var(--mono);letter-spacing:0}
+.editor .num{color:var(--gold)}
+.editor .lite{color:#e1ebe4;font-weight:400}
+.editor .lite:not(:disabled):hover{color:white;background:#31504a}
+.editor .side{gap:3px}
+.editor textarea{border:0;border-radius:0;width:100%;min-width:0;padding:17px 22px;resize:none;flex:1;min-height:0;background:transparent;color:#deebe0;font:14px/1.82 var(--mono),var(--sans);tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--gold);scrollbar-color:#597771 transparent}
+.editor textarea::placeholder{color:#a2b8ad}
+.editor textarea::selection{background:#267861;color:#fff}
+.editor.drop{box-shadow:inset 0 0 0 4px var(--gold)}
+.editor .actions{border-top:1px solid #ffffff25;min-height:66px;padding:11px 16px}
+.editor .actions > span{font:12px var(--mono),var(--sans);color:#b9cdc4}
+.editor .actions button{background:#244b43;color:white;border-color:#507067;font-size:13px;padding:7px 11px}
+.editor .actions button:not(:disabled):hover{background:#3a655a;border-color:#77998a;color:white}
+.editor .actions button.save{border-color:transparent;background:transparent;color:#dfede5}
+.pill{display:inline-flex;gap:5px;align-items:center;color:var(--green);font-size:12px;font-weight:600;border-radius:5px;padding:4px 8px;background:#e7f2e9}
+.pill svg{width:15px;height:15px}
+.pill.error{background:#fbece5;color:var(--alert)}
+.pill.warning{color:#825011;background:#fff3d6}
+.inside{min-height:0;overflow:auto;padding:20px 23px 12px;flex:1;scrollbar-color:#d6dcd2 transparent}
+.titleLine{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+#title{font:700 27px/1.4 var(--serif);overflow-wrap:anywhere}
+#ratio{flex:none;border:1px solid #b8c4ba;margin-top:3px;border-radius:4px;font:600 12px var(--mono);padding:4px 7px;letter-spacing:.7px}
+#desc{margin:7px 0 5px;color:var(--soft);line-height:1.8;overflow-wrap:anywhere}
+.counts{gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--edge);margin:10px 0 16px}
+.counts button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;min-height:42px;font-size:14px;color:var(--soft);padding:8px 9px;gap:7px}
+.counts button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}
+.counts button span{font:600 13px var(--mono)}
+#shotsInfo{font-size:12px;color:var(--soft);margin-left:auto;white-space:nowrap}
+#detail{overflow-wrap:anywhere}
+#detail select{color:var(--deep);height:37px;display:block;font-size:14px;font-weight:600;max-width:100%;border:1px solid var(--edge);border-radius:6px;background:#f7f8f3;padding:4px 24px 4px 10px}
+#detail .row{justify-content:space-between;gap:12px;margin:9px 0}
+#detail .row small{font-size:12px;color:var(--soft);flex:none}
+#detail p{white-space:pre-line;line-height:1.87;margin:8px 0 15px}
+#detail details{border-top:1px solid #e3e6de;font-size:13px}
+#detail summary{display:flex;align-items:center;list-style:none;justify-content:space-between;cursor:pointer;gap:9px;min-height:41px;padding:5px 1px}
+summary::-webkit-details-marker{display:none}
+#detail summary b{font-weight:600;flex:1}
+#detail summary:after{content:"+";font:17px var(--mono);color:var(--green);width:14px;text-align:center}
+#detail details[open] summary:after{content:"−"}
+#detail details[open]{padding-bottom:8px}
+#detail summary code{font-size:12px;color:var(--green)}
+#detail summary small{color:var(--soft);font:12px var(--sans)}
+#detail dl{margin:0 0 10px 0;padding:12px 14px;background:#f5f6f0;border-radius:6px}
+dt{font-size:12px;color:var(--green);font-weight:600}
+dd{margin:2px 0 9px;line-height:1.85;white-space:pre-line}
+dd:last-child{margin-bottom:0}
+.note{padding:10px 13px;background:#f9f0dc;color:#754400;border-radius:5px;white-space:pre-line;font-size:13px;margin-bottom:14px;overflow-wrap:anywhere}
+#invalid{padding:12px 2px}
+#invalid h3{font:700 24px/1.4 var(--serif);margin:0 0 10px}
+#problem{font-weight:600;color:var(--alert);white-space:pre-wrap;overflow-wrap:anywhere}
+#invalid .small{margin-top:16px}
+.preview .actions{border-top:1px solid var(--edge);padding:14px 20px;gap:15px}
+.preview .actions button{min-height:45px;padding:9px 19px}
+.small{font-size:12px;color:var(--soft);line-height:1.7}
+.caption{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--soft);gap:14px;padding:15px 2px 22px}
+.caption .tech{font:12px var(--mono);letter-spacing:.02em;white-space:nowrap}
+dialog{border:1px solid var(--edge);border-radius:13px;padding:0;color:var(--fg);background:var(--panel);width:min(665px,94vw);max-height:89dvh;overflow:auto;box-shadow:0 20px 80px #192e2933}
+dialog::backdrop{background:#10221ee0}
+dialog .bar{position:sticky;top:0;background:var(--panel);z-index:2}
+dialog .sheet{padding:18px 24px 24px}
+dialog p{margin:0 0 12px}
+dialog h3{font:700 21px var(--serif);margin:14px 0 6px}
+dialog ol,dialog ul{padding-left:1.5em;margin:8px 0 17px}
+dialog li{margin-bottom:6px}
+.sheet textarea{display:block;width:100%;resize:vertical;border:1px solid #ced7cd;border-radius:6px;min-height:160px;padding:12px;background:#f7f8f4;color:var(--deep);font:14px/1.7 var(--mono),var(--sans);margin:12px 0}
+#promptText{height:min(42vh,410px)}
+#appendInput{height:22vh}
+#appendError{color:var(--alert);overflow-wrap:anywhere}
+dialog .row{gap:7px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;padding:11px 20px;background:#112e28;color:#fff;border-radius:8px;box-shadow:0 4px 20px #132c2826;z-index:5}
+a{color:var(--green)}
+@media(max-width:1050px){
+ .wrap,main{width:94%}.columns{gap:15px;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+ .bar,.preview .actions{padding:11px 14px}.inside{padding:16px}
+ .editor .actions{padding:8px 10px}.editor textarea{padding:15px}
+ #shotsInfo{display:none}.counts{gap:4px;justify-content:space-between}
+ .counts button{padding:8px 6px}.lead p{font-size:13px}
+}
+@media(min-width:821px) and (max-height:800px){
+ .top .wrap{min-height:52px}.lead{padding:16px 0}.lead p{margin-top:4px}
+ h1{font-size:32px}.pane{height:clamp(455px,calc(100dvh - 204px),565px)}
+ .caption{padding:11px 2px 10px}.bar{min-height:49px;padding:9px 14px}
+ .inside{padding-top:13px}.preview .actions{padding:10px 16px}
+}
+@media(max-width:820px){
+ .wrap,main{width:92%}.brand small,.slash{display:none}
+ .columns{display:block}.pane{height:auto}.editor{height:450px;margin-bottom:18px}
+ .preview .inside{max-height:620px;min-height:240px}
+ .lead{gap:14px;flex-wrap:wrap;padding:20px 0 18px}
+ .lead button{min-height:40px}.top .wrap{min-height:56px}
+ .links{gap:8px}.editor .side{gap:2px}.caption{align-items:flex-start}
+ #shotsInfo{display:inline}
+ .editor textarea{font-size:15px}
+}
+@media(max-width:520px){
+ .brand{font-size:15px;gap:8px}.brand svg{width:26px;height:26px}
+ .offline,.caption .tech,#shotsInfo{display:none}
+ h2{font-size:15px;gap:6px}.bar{min-height:50px;padding:10px 12px}
+ .editor .actions > span{font-size:11px}
+ .editor .actions button{font-size:12px;padding:5px 8px;gap:3px}
+ .editor .lite{padding:5px 6px;font-size:12px}
+ .counts button{gap:4px;padding:8px 3px;font-size:13px}
+ .inside{padding:14px}.preview .actions{align-items:stretch;flex-direction:column;gap:7px}
+ .preview .actions button{width:100%}.lead p{line-height:1.75}
+ #detail .row{gap:7px}#detail .row select{min-width:0;flex:1}
+ .sheet textarea,.editor textarea{font-size:16px}
+ dialog .sheet{padding:14px}
+}
+@media(max-width:350px){.editor .actions > span{display:none}.editor .actions .side{width:100%;justify-content:space-between}.counts button{font-size:12px}.num{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+#catalog{width:min(890px,94vw)}
+#catalog .sheet{padding-top:10px}
+#catalog .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0 17px}
+#catalog input,#catalog select{min-height:42px;background:white;border:1px solid #c8d2c9;border-radius:6px;padding:7px 11px;min-width:0}
+#catalog input{flex:1 1 230px}
+#catalog select{flex:none}
+#libraryRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#libraryRows article{display:flex;flex-direction:column;padding:14px 16px 12px;border:1px solid var(--edge);border-radius:9px;background:#fcfbf6;overflow-wrap:anywhere}
+#libraryRows .artMeta{font-size:12px;color:var(--green);font-weight:600}
+#libraryRows h3{margin:6px 0 7px;font-size:22px}
+#libraryRows p{margin-bottom:9px}
+#libraryRows .artFoot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding-top:10px;margin-top:auto;border-top:1px dashed #d4d9cd}
+#libraryRows button{font-size:13px;min-height:33px;padding:4px 11px}
+#libraryRows .small{margin-bottom:14px}
+#detail .copyShot{font-size:12px;padding:3px 7px;margin-top:4px;display:flex;background:#fff;border:1px solid #cbd8cf;min-height:28px}
+#copyFallback textarea{width:100%;min-height:200px}
+.leadActions{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:1120px){.lead{flex-wrap:wrap;gap:12px}.leadActions button{font-size:13px;padding:8px 11px}}
+@media(max-width:670px){#libraryRows{grid-template-columns:1fr}#catalog .sheet{padding:12px}#catalog input{flex:1 1 100%}.leadActions{gap:6px}.leadActions button{padding:7px 8px}}
+@media(max-width:365px){.leadActions button{min-height:33px;font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H4a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 4 4 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-2-1-6-1-10 1v14"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+<header class="top">
+<div class="wrap">
+<div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="8" fill="#123c32" stroke="none"/><path d="M7 14h24v15H7z" stroke="#faf7ed" stroke-width="2.3"/><path d="m7 10 23-4" stroke="#eeb953" stroke-width="4.8"/><path d="m12 7 3 4m4-6 4 5" stroke="#123c32" stroke-width="2.6"/><path d="m17 18 6 3.5-6 3.5z" fill="#faf7ed" stroke="none"/></svg>
+LocalMiniDrama <span class="slash"></span><small>社区创作工具</small></div>
+<div class="links"><span class="offline">本地处理</span><button class="lite" id="guideOpen"><svg><use href="#i-book"/></svg>使用方案</button></div>
+</div></header>
+<main>
+<div class="lead"><div><h1>H3 短剧库与打包台</h1><p>选一部短剧改写，或粘贴 AI 创作稿，下载可导入的项目 ZIP。</p></div>
+<div class="leadActions"><button class="primary" id="libraryOpen"><svg><use href="#i-book"/></svg><span id="libraryLabel">浏览短剧</span></button><button id="promptOpen"><svg><use href="#i-copy"/></svg>获取 AI 创作提示词</button></div></div>
+<div class="columns">
+<section class="pane editor" id="editor">
+<div class="bar"><h2 id="editorLabel"><span class="num">01</span> 中文创作稿</h2><div class="side">
+<button id="example" class="lite">恢复示例</button>
+<button id="open" class="lite"><svg><use href="#i-folder"/></svg>打开文件</button>
+<input id="file" type="file" accept=".txt,.json" hidden>
+</div></div>
+<textarea id="input" aria-labelledby="editorLabel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="将 AI 返回的完整 JSON 粘贴到这里，也可以拖入 .json 或 .txt 文件。"></textarea>
+<div class="actions"><span id="length"></span><div class="side"><button id="save" class="save">保存稿件</button><button id="append"><svg><use href="#i-add"/></svg>追加分集</button></div></div>
+</section>
+<section class="pane preview">
+<div class="bar"><h2><span class="num">02</span> 项目预览</h2><div class="pill" id="state" role="status"></div></div>
+<div class="inside" id="scroll">
+<div id="invalid" hidden><h3>请检查创作稿</h3><p id="problem"></p><p class="small">修正后将自动重新校验。可以先保存稿件，稍后继续编辑。</p></div>
+<div id="valid">
+<div class="note" id="note" hidden></div>
+<div class="titleLine"><h3 id="title"></h3><span id="ratio"></span></div><p id="desc"></p>
+<div class="counts" id="counts" role="group" aria-label="预览内容"></div><div id="detail"></div>
+</div></div>
+<div class="actions"><div class="small">在 LocalMiniDrama 项目列表选择「导入项目」，<br>直接选择 ZIP，无需解压。</div><button class="primary" id="download"><svg><use href="#i-dl"/></svg>下载项目 ZIP</button></div>
+</section>
+</div>
+<footer class="caption"><span>仅在浏览器中打包，不上传稿件。关闭页面前请保存稿件。再次导入会创建新项目。</span><span class="tech">project.json &nbsp; / &nbsp; v1.4</span></footer>
+</main>
+<dialog id="catalog" aria-labelledby="catalogTitle">
+<div class="bar"><h2 id="catalogTitle">原创短剧库</h2><button class="lite" aria-label="关闭" data-close><svg><use href="#i-close"/></svg></button></div>
+<div class="sheet">
+<div class="tools"><input id="find" type="search" placeholder="搜索题材、动作、台词或运镜" aria-label="搜索短剧和镜头"><select id="filter" aria-label="按画幅筛选"><option value="">全部画幅</option></select><span id="matches" class="small" role="status"></span></div>
+<div id="libraryRows"></div></div></dialog>
+<dialog id="copyFallback" aria-labelledby="manualTitle"><div class="bar"><h2 id="manualTitle">选中文本后复制</h2><button data-close class="lite">关闭</button></div>
+<div class="sheet"><textarea id="manualText" readonly aria-label="可复制的提示词"></textarea></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="bar"><h2 id="guideTitle">从创作到导入</h2><button aria-label="关闭" data-close class="lite"><svg><use href="#i-close"/></svg></button></div>
+<div class="sheet">
+<h3>选用原创案例或导入自己的创作稿</h3>
+<p>把故事和创作规则交给外部 AI。打包台负责检查集号、镜头和素材引用，转换成 LocalMiniDrama 1.4 的项目结构。</p>
+<ol>
+<li>打开短剧库，按题材、画幅或对白搜索。可以直接下载案例 ZIP，也可以打开稿件，在预览中展开镜头并复制提示词。</li>
+<li>写自己的故事时，点「获取 AI 创作提示词」。把最后一段换成自己的设定，复制给 WorkBuddy、豆包或可输出文本的其他平台。</li>
+<li>把返回的完整中文 JSON 替换到编辑框中。也可打开或拖入 UTF-8 编码的 JSON、TXT 文件。每集至少要有剧本，分镜可以留空。</li>
+<li>在预览里核对剧情、人物、场景和道具。展开镜头可以检查人物、道具和图像、视频提示词。按「下载项目 ZIP」生成只有文字的包。</li>
+<li>在项目列表点「导入项目」，选择下载的 ZIP。先生成要用的参考图，再制作分镜和视频。</li>
+</ol>
+<h3>长剧分批写，确认后统一导入</h3>
+<p>先定大纲和人物小传，建议每次写 1 至 3 集。本地「追加分集」只接受连续的新集号和新增素材，用旧编号引用已有角色。已导入的项目无法通过同名 ZIP 直接更新，请保留中文稿件作为后续编辑的底稿。</p>
+<h3>现有导入器的边界</h3>
+<ul>
+<li>新建项目的角色库会关联全剧，具体出镜人物由每镜的角色编号决定。相同地点和时段的场景会被系统合并，打包前请复用同一编号。</li>
+<li>角色单图主要用外貌，角色和场景四视图可以指定“四视图提示词”，也可由本页自动组合。场景单图的专用润色字段不会随当前 ZIP 导入，平台仍可能调用文本模型。</li>
+<li>仅支持经典分镜、纯文字和素材描述。没有媒体文件、首尾帧绑定或生成记录。镜头秒数是制作目标，实际输出受所选视频模型限制。</li>
+</ul>
+<p class="small">此页独立运行，不会连接你的平台账户。复制到第三方 AI 的内容由你决定。配套的 WorkBuddy 技能包可从<a href="https://github.com/xuliangok/localminidrama-h3-prompts" target="_blank" rel="noopener noreferrer">项目仓库</a>下载。安装方式请参阅<a href="https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market" target="_blank" rel="noopener noreferrer">官方技能说明</a>。</p>
+</div></dialog>
+<dialog id="promptDialog" aria-labelledby="promptTitle"><div class="bar"><h2 id="promptTitle">通用 AI 创作提示词</h2><button aria-label="关闭" data-close class="lite"><svg><use href="#i-close"/></svg></button></div><div class="sheet">
+<p>修改最后一段创作要求，复制给你使用的 AI。收到回复后，全选替换左侧示例。</p>
+<textarea id="promptText" aria-label="可编辑创作提示词" spellcheck="false"></textarea>
+<div class="row"><button id="copy" class="primary"><svg><use href="#i-copy"/></svg>复制提示词</button><button id="resetPrompt" class="lite">恢复模板</button></div>
+<p id="copyState" role="status" class="small"></p></div></dialog>
+<dialog id="appendDialog" aria-labelledby="appendTitle"><div class="bar"><h2 id="appendTitle">追加分集</h2><button data-close class="lite" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div class="sheet">
+<p id="nextEp"></p>
+<p class="small">在原 AI 对话中续写。续写指令会带上剧名、画风、已用编号及名称，复制前可检查。这里只合并浏览器中的创作稿。</p>
+<details id="continueDetails"><summary>查看续写指令</summary><textarea aria-label="续写指令" id="nextText" spellcheck="false"></textarea></details>
+<button id="copyNext" class="text"><svg><use href="#i-copy"/></svg>复制续写指令</button>
+<span id="nextCopyState" role="status" class="small"></span>
+<textarea id="appendInput" aria-label="续写稿" spellcheck="false" placeholder='粘贴后续集数的 JSON，例如 {"剧集":[{"集号":3,"标题":"新线索","剧本":"完整剧本","分镜":[]}]}'></textarea>
+<p id="appendError" role="alert"></p>
+<div class="row"><button id="merge" class="primary">校验并追加</button><button data-close class="lite">取消</button></div>
+</div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="library">[{"id":"last-screening","genre":"悬疑","method":"先听见，再看见","teaser":"空影院里有人鼓掌。她拔掉音响电源，掌声近了一排。","tip":"先给掌声一个看似合理的来源，再用断电推翻。第二集复用第一集的三拍节奏，让声音变成可以核对的线索。","tags":["声音先行","道具回收","单人表演","双集"],"story":{"剧名":"散场以后","简介":"旧影院拆座前夜，放映员小满追踪一阵掌声，找到了父亲给听障观众留下的最后一场演出。","画幅":"9:16","画风":"写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理","角色":[{"编号":"C01","姓名":"小满","戏份":"主角","小传":"旧影院最后一位放映员，拆座前想找回父亲当年参与演出的痕迹。","性格":"习惯循声找原因，怕黑却不肯开大灯。","外貌":"30岁女性，短卷发别在左耳后，墨绿工装外套，浅色衬衫，右腕一根褪色黄绳。","声音":"清亮低声，提问时稍停顿。"}],"场景":[{"编号":"S01","首集":1,"地点":"旧影院观众厅","时段":"深夜","提示词":"纵深狭长的空影院，深红折叠座椅分列斜坡过道两侧，过道尽头银幕微亮，门边有老式音箱，侧墙琥珀灯。"},{"编号":"S02","首集":2,"地点":"第七排靠过道的座位","时段":"深夜","提示词":"红色椅背左下有一处缝补，木扶手下面装着一只黄铜小盒，暖光沿台阶打向地面，无人物。"}],"道具":[{"编号":"P01","首集":1,"名称":"音箱插头","类型":"线索","描述":"排除扬声器发声的可能。","提示词":"老式黑色双脚插头，粗黑电线，插头背后有一圈黄胶带，浅灰背景。"},{"编号":"P02","首集":2,"名称":"铜制节拍盒","类型":"机关","描述":"旧座椅上的触觉节拍装置。","提示词":"掌心大的长方形黄铜盒，顶盖有三枚哑光木触点并排，右端有一个磨亮的白瓷按钮。"},{"编号":"P03","首集":2,"名称":"旧合照","类型":"线索","描述":"照片上父亲把观众的手放到节拍盒上。","提示词":"泛黄黑白横幅照片，缺一角，画面里一双戴黄绳的手扶着另一双手触碰影院座位上的三枚木触点，无字。"}],"剧集":[{"集号":1,"标题":"还有谁","简介":"散场后小满切断了音响，三下掌声却从座位下方传来。","剧本":"【旧影院观众厅 · 深夜】\n\n第一下掌声突然响起。小满扭头，目光越过镜头扫向空座。第三下落定，她屏住呼吸。\n\n小满抬手挡住门外的光。她朝银幕方向喊话。\n小满：散场了，还有谁？\n等了一拍，她把手慢慢放下。\n\n箱体上的灰尘轻颤。小满顺着电线弯腰摸到插头。掌心包住黄色胶带。\n\n小满捏稳绝缘外壳。把插头完整拔离墙面，底噪消失。她松开手，插头悬在空中。\n\n又是三下掌声。她猛然看向更近的一排，向前迈一步。一个红坐垫自己翻起一点。\n\n她用手指轻敲两下。等待时，手指一动不动。椅子下面清晰地回了两下。","分镜":[{"标题":"空场的掌声","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"中景","运镜":"推镜","动作":"第一下掌声突然响起。小满扭头，目光越过镜头扫向空座。第三下落定，她屏住呼吸。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，中景。小满独自停在狭长过道正中，背向空座，两边空座伸向黑暗，台阶灯只照到她的手腕。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，中景，推镜，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满独自停在狭长过道正中，背向空座，两边空座伸向黑暗，台阶灯只照到她的手腕。0–1秒，第一下掌声突然响起；1–4秒，小满扭头，目光越过镜头扫向空座；4–5秒，第三下落定，她屏住呼吸。声音以干脆的三下掌声和随即消失的混响为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"最后一位","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"近景","运镜":"固定","动作":"小满抬手挡住门外的光。她朝银幕方向喊话。等了一拍，她把手慢慢放下。","对白":"小满：散场了，还有谁？","旁白":"","图片提示词":"旧影院观众厅，深夜，近景。小满侧脸贴近画面左缘，远处出口敞开，门外光线细窄。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，近景，固定，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满侧脸贴近画面左缘，远处出口敞开，门外光线细窄。0–1秒，小满抬手挡住门外的光；1–4秒，她朝银幕方向喊话；4–5秒，等了一拍，她把手慢慢放下。声音以空厅里拉长的尾音为主。中段仅一人开口，小满：散场了，还有谁？ 保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"可疑的音箱","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"中景","运镜":"跟镜","动作":"箱体上的灰尘轻颤。小满顺着电线弯腰摸到插头。掌心包住黄色胶带。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，中景。小满移向门边的音箱，黑色电线垂到墙角，黄胶带标记清晰。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，中景，跟镜，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满移向门边的音箱，黑色电线垂到墙角，黄胶带标记清晰。0–1秒，箱体上的灰尘轻颤；1–4秒，小满顺着电线弯腰摸到插头；4–5秒，掌心包住黄色胶带。声音以音箱的底噪和一记轻响为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"断电","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"小满捏稳绝缘外壳。把插头完整拔离墙面，底噪消失。她松开手，插头悬在空中。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，特写。右腕黄绳和插头并排，墙上浅色插座位于左上，电线自然下垂。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，特写，固定，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为右腕黄绳和插头并排，墙上浅色插座位于左上，电线自然下垂。0–1秒，小满捏稳绝缘外壳；1–4秒，把插头完整拔离墙面，底噪消失；4–5秒，她松开手，插头悬在空中。声音以插头脱离插座的轻响与突然的安静为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"又近了一排","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"近景","运镜":"横摇","动作":"又是三下掌声。她猛然看向更近的一排，向前迈一步。一个红坐垫自己翻起一点。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，近景。小满靠在侧墙，视线朝空座，近处红椅背虚化遮住画面下沿。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，近景，横摇，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满靠在侧墙，视线朝空座，近处红椅背虚化遮住画面下沿。0–1秒，又是三下掌声；1–4秒，她猛然看向更近的一排，向前迈一步；4–5秒，一个红坐垫自己翻起一点。声音以明显移到近处的三声木质脆响为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"有人回话","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"特写","运镜":"固定","动作":"她用手指轻敲两下。等待时，手指一动不动。椅子下面清晰地回了两下。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，特写。小满戴黄绳的手停在红椅扶手上方，指尖下是一道细细的接缝。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，特写，固定，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满戴黄绳的手停在红椅扶手上方，指尖下是一道细细的接缝。0–1秒，她用手指轻敲两下；1–4秒，等待时，手指一动不动；4–5秒，椅子下面清晰地回了两下。声音以先两声清脆敲击，短暂静默后两声低沉回应为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"}]},{"集号":2,"标题":"用手听","简介":"小满发现了观众能用手感受节奏的机关。她替最后一排放完了片尾曲。","剧本":"【第七排靠过道的座位 · 深夜】\n\n第一枚木触点弹起。小满撩开挡住盒子的红布。三枚触点依次抬起。\n\n她抬起松动的盖板。用两指夹出泛黄照片。手腕上的黄绳垂到照片旁。\n\n小满把照片转正。照片里的人正扶着观众的手按住木触点。\n小满：爸，是你做的。\n她用拇指触碰照片上的黄绳。\n\n她按下白瓷按钮。右手掌心贴到三枚触点上。细小的振动传到她的指尖。\n\n她闭上眼。肩膀跟着三拍子微微晃动。\n小满：原来能这样听。\n一个笑意浮上来。\n\n【旧影院观众厅 · 深夜】\n\n最后一组木击声响完。小满站起，向空银幕鼓了三下掌。最后一盏台阶灯熄灭。","分镜":[{"标题":"会跳的扶手","秒数":5,"场景":"S02","角色":["C01"],"道具":["P02"],"景别":"特写","运镜":"推镜","动作":"第一枚木触点弹起。小满撩开挡住盒子的红布。三枚触点依次抬起。","对白":"","旁白":"","图片提示词":"第七排靠过道的座位，深夜，特写。小满掀开红布边角，黄铜盒嵌在扶手下，一排木触点只露出一半。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"第七排靠过道的座位，深夜，特写，推镜，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满掀开红布边角，黄铜盒嵌在扶手下，一排木触点只露出一半。0–1秒，第一枚木触点弹起；1–4秒，小满撩开挡住盒子的红布；4–5秒，三枚触点依次抬起。声音以由左到右的三声轻扣为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"夹层","秒数":5,"场景":"S02","角色":["C01"],"道具":["P02","P03"],"景别":"近景","运镜":"固定","动作":"她抬起松动的盖板。用两指夹出泛黄照片。手腕上的黄绳垂到照片旁。","对白":"","旁白":"","图片提示词":"第七排靠过道的座位，深夜，近景。小满的右手搭在铜盒边，盒后夹着一角旧照片。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"第七排靠过道的座位，深夜，近景，固定，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满的右手搭在铜盒边，盒后夹着一角旧照片。0–1秒，她抬起松动的盖板；1–4秒，用两指夹出泛黄照片；4–5秒，手腕上的黄绳垂到照片旁。声音以纸角刮过金属边缘的沙沙声为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"同一根绳","秒数":5,"场景":"S02","角色":["C01"],"道具":["P03"],"景别":"特写","运镜":"推进","动作":"小满把照片转正。照片里的人正扶着观众的手按住木触点。她用拇指触碰照片上的黄绳。","对白":"小满：爸，是你做的。","旁白":"","图片提示词":"第七排靠过道的座位，深夜，特写。照片里戴黄绳的手和小满的手腕在同一垂线上，只有真实手腕有颜色。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"第七排靠过道的座位，深夜，特写，推进，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为照片里戴黄绳的手和小满的手腕在同一垂线上，只有真实手腕有颜色。0–1秒，小满把照片转正；1–4秒，照片里的人正扶着观众的手按住木触点；4–5秒，她用拇指触碰照片上的黄绳。声音以极轻的呼吸声为主。中段仅一人开口，小满：爸，是你做的。 保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"无声的演出","秒数":5,"场景":"S02","角色":["C01"],"道具":["P02"],"景别":"中景","运镜":"固定","动作":"她按下白瓷按钮。右手掌心贴到三枚触点上。细小的振动传到她的指尖。","对白":"","旁白":"","图片提示词":"第七排靠过道的座位，深夜，中景。小满侧身坐进红椅，左手伸向白瓷按钮，右手已经摊开。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"第七排靠过道的座位，深夜，中景，固定，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满侧身坐进红椅，左手伸向白瓷按钮，右手已经摊开。0–1秒，她按下白瓷按钮；1–4秒，右手掌心贴到三枚触点上；4–5秒，细小的振动传到她的指尖。声音以按钮回弹后渐弱的节拍声为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"懂了","秒数":5,"场景":"S02","角色":["C01"],"道具":["P02"],"景别":"近景","运镜":"推镜","动作":"她闭上眼。肩膀跟着三拍子微微晃动。一个笑意浮上来。","对白":"小满：原来能这样听。","旁白":"","图片提示词":"第七排靠过道的座位，深夜，近景。小满眼眶发亮，手掌仍按住铜盒，背景银幕只剩一片素白。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"第七排靠过道的座位，深夜，近景，推镜，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为小满眼眶发亮，手掌仍按住铜盒，背景银幕只剩一片素白。0–1秒，她闭上眼；1–4秒，肩膀跟着三拍子微微晃动；4–5秒，一个笑意浮上来。声音以几乎无声的室内底噪，强调她的呼吸为主。中段仅一人开口，小满：原来能这样听。 保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"谢幕","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"远景","运镜":"拉镜","动作":"最后一组木击声响完。小满站起，向空银幕鼓了三下掌。最后一盏台阶灯熄灭。","对白":"","旁白":"","图片提示词":"旧影院观众厅，深夜，远景。空影院台阶灯亮成两条线，小满独自坐在第七排，面朝银幕。小满短卷发、墨绿工装，右腕黄绳。写实胶片，深红丝绒与墨绿色旧漆，钨丝灯下少量尘埃，暗部保留纹理。单幅画面，不加字幕。","视频提示词":"旧影院观众厅，深夜，远景，拉镜，单个连续镜头。写实胶片。小满短卷发、墨绿工装，右腕黄绳。起幅为空影院台阶灯亮成两条线，小满独自坐在第七排，面朝银幕。0–1秒，最后一组木击声响完；1–4秒，小满站起，向空银幕鼓了三下掌；4–5秒，最后一盏台阶灯熄灭。声音以三下真实手掌拍击与开场同节奏，结尾留安静为主。无对白。保持小满的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}},{"id":"two-bowls","genre":"家庭","method":"同一动作，前后换人","teaser":"她只点了半碗面，碗上却搁着两双筷子。","tip":"横构图中让父女始终各占一侧。开头的推碗像催客，结尾改为邀请，机位与物件位置尽量相同。","tags":["父女","反打","对白停顿","双集"],"story":{"剧名":"半碗面","简介":"女儿以为父亲要卖掉面馆，偷偷带来了自己的积蓄。父亲早就把店留给她，只等她说出想做的第一道菜。","画幅":"16:9","画风":"生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比","角色":[{"编号":"C01","姓名":"周禾","戏份":"主角","小传":"辞职回家的女儿，想保住面馆，也想有机会改掉父亲几十年不变的菜单。","性格":"嘴硬，越着急越说得轻。","外貌":"29岁女性，锁骨直发扎低马尾，奶白麻衬衣、黑色直筒裤，右手食指有一枚素银戒。","声音":"中音，语速先快后缓。"},{"编号":"C02","姓名":"老周","戏份":"配角","小传":"经营面馆三十年，手腕渐渐使不上力，希望女儿愿意接手。","性格":"不善道歉，习惯用吃饭留人。","外貌":"60岁男性，花白板寸，窄眼，藏蓝短袖衫外系洗褪色的灰围裙，左腕戴米色护腕。","声音":"略带沙哑，吐字慢。"}],"场景":[{"编号":"S01","首集":1,"地点":"桥头面馆靠窗桌","时段":"傍晚","提示词":"木桌横在画面下方，左边靠玻璃窗，右边通向后厨，几张圆凳叠在远处，金色晚光从左侧落入。"},{"编号":"S02","首集":2,"地点":"桥头面馆后厨","时段":"傍晚","提示词":"半开放式小厨房，左侧长案板，右侧搪瓷碗柜，中央矮灶，侧窗金色逆光照亮水汽。"}],"道具":[{"编号":"P01","首集":1,"名称":"青边面碗","类型":"餐具","描述":"半碗面和两双筷子是父亲没有说出的邀请。","提示词":"白釉粗瓷碗，碗口一道青线，半碗细面，碗沿并排搁着两双不同深浅的竹筷。"},{"编号":"P02","首集":1,"名称":"牛皮纸信封","类型":"信物","描述":"女儿带来的积蓄，封口贴一块浅黄胶纸。","提示词":"鼓起的素面牛皮纸长信封，左上角有折痕，封口一小段黄色胶纸，无字。"},{"编号":"P03","首集":1,"名称":"店门钥匙","类型":"信物","描述":"交给女儿的旧店钥匙。","提示词":"单把黄铜钥匙，椭圆钥匙头，磨旧的红棉线穿成小圈，白底俯视。"},{"编号":"P04","首集":2,"名称":"蓝花面碗","类型":"餐具","描述":"女儿小时候的碗，盛第一份新菜。","提示词":"小号白瓷面碗，外壁仅一朵手绘蓝花，碗内干净，边缘温润。"}],"剧集":[{"集号":1,"标题":"打烊之前","简介":"女儿把积蓄推给父亲，父亲却从信封下推出了一把旧钥匙。","剧本":"【桥头面馆靠窗桌 · 傍晚】\n\n老周把半碗面推到桌中央。周禾抽出一双筷子，又看见另一双。\n周禾：我只点了半碗。\n她停在半空。\n\n老周将凳子往前挪。他点头看一眼那碗面。\n老周：明天我就不干了。\n低头揉了揉左腕。\n\n周禾咽下一口气。把信封沿桌面推向右边。\n周禾：爸，先别卖。\n手指仍压着封口。\n\n老周用指尖把信封推回。周禾没有松手，两人隔桌对视。\n老周：你这点钱可不够。\n老周先笑了一下。\n\n周禾收回信封。她把袖子挽到小臂。\n周禾：还差多少？我来挣。\n双手掌心朝上伸向父亲。\n\n老周掀起信封一角。一把系红线的钥匙滑进周禾手心。\n老周：差个明早开门的人。\n她的手指缓慢合拢。","分镜":[{"标题":"两双筷子","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"老周把半碗面推到桌中央。周禾抽出一双筷子，又看见另一双。她停在半空。","对白":"周禾：我只点了半碗。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，特写。左边一只戴银戒的手按住碗边，右边戴护腕的手仍端着碗，两双筷子齐齐搁在碗沿。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，特写，固定，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为左边一只戴银戒的手按住碗边，右边戴护腕的手仍端着碗，两双筷子齐齐搁在碗沿。0–1秒，老周把半碗面推到桌中央；1–4秒，周禾抽出一双筷子，又看见另一双；4–5秒，她停在半空。声音以碗底擦过木桌的沉响为主。中段仅一人开口，周禾：我只点了半碗。 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"最后一天","秒数":5,"场景":"S01","角色":["C02"],"道具":["P01"],"景别":"近景","运镜":"固定","动作":"老周将凳子往前挪。他点头看一眼那碗面。低头揉了揉左腕。","对白":"老周：明天我就不干了。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，近景。老周坐在右边，手腕搁在桌边，身后几把圆凳已经收好。老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，近景，固定，单个连续镜头。生活流写实。老周花白板寸、藏蓝短袖、左腕护腕。起幅为老周坐在右边，手腕搁在桌边，身后几把圆凳已经收好。0–1秒，老周将凳子往前挪；1–4秒，他点头看一眼那碗面；4–5秒，低头揉了揉左腕。声音以凳脚和地砖短促摩擦为主。中段仅一人开口，老周：明天我就不干了。 保持老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"准备好的话","秒数":5,"场景":"S01","角色":["C01"],"道具":["P02"],"景别":"近景","运镜":"推镜","动作":"周禾咽下一口气。把信封沿桌面推向右边。手指仍压着封口。","对白":"周禾：爸，先别卖。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，近景。周禾位于左侧，手压着牛皮纸信封，窗玻璃上映着她的侧脸。周禾低马尾、白麻衬衣、素银戒。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，近景，推镜，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒。起幅为周禾位于左侧，手压着牛皮纸信封，窗玻璃上映着她的侧脸。0–1秒，周禾咽下一口气；1–4秒，把信封沿桌面推向右边；4–5秒，手指仍压着封口。声音以纸张摩擦声为主。中段仅一人开口，周禾：爸，先别卖。 保持周禾的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"没接","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P02"],"景别":"中景","运镜":"固定","动作":"老周用指尖把信封推回。周禾没有松手，两人隔桌对视。老周先笑了一下。","对白":"老周：你这点钱可不够。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，中景。周禾左、老周右，信封夹在两人手指之间，桌子横贯画面。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，中景，固定，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为周禾左、老周右，信封夹在两人手指之间，桌子横贯画面。0–1秒，老周用指尖把信封推回；1–4秒，周禾没有松手，两人隔桌对视；4–5秒，老周先笑了一下。声音以墙钟走动和衣袖窸窣声为主。中段仅一人开口，老周：你这点钱可不够。 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"空一双手","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01","P02"],"景别":"近景","运镜":"固定","动作":"周禾收回信封。她把袖子挽到小臂。双手掌心朝上伸向父亲。","对白":"周禾：还差多少？我来挣。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，近景。周禾面前的筷子摆成两排，信封退到碗旁，银戒靠在桌沿。周禾低马尾、白麻衬衣、素银戒。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，近景，固定，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒。起幅为周禾面前的筷子摆成两排，信封退到碗旁，银戒靠在桌沿。0–1秒，周禾收回信封；1–4秒，她把袖子挽到小臂；4–5秒，双手掌心朝上伸向父亲。声音以布料折叠的声音为主。中段仅一人开口，周禾：还差多少？我来挣。 保持周禾的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"换给她","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P02","P03"],"景别":"特写","运镜":"横摇","动作":"老周掀起信封一角。一把系红线的钥匙滑进周禾手心。她的手指缓慢合拢。","对白":"老周：差个明早开门的人。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，特写。画面右侧是老周的护腕，信封旁隐约露出一圈红线，左侧周禾手掌摊开。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，特写，横摇，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为画面右侧是老周的护腕，信封旁隐约露出一圈红线，左侧周禾手掌摊开。0–1秒，老周掀起信封一角；1–4秒，一把系红线的钥匙滑进周禾手心；4–5秒，她的手指缓慢合拢。声音以一声清脆的金属轻碰为主。中段仅一人开口，老周：差个明早开门的人。 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"}]},{"集号":2,"标题":"第一碗","简介":"父亲卸下围裙，女儿第一次把新菜放到他面前。","剧本":"【桥头面馆后厨 · 傍晚】\n\n钥匙上的红线晃了一下。老周解下围裙递给周禾。\n老周：新掌柜，吃什么？\n周禾一手接住。\n\n周禾伸手越过一排白碗。捧出柜子深处的蓝花小碗。\n周禾：我的碗还在。\n她对着花纹笑了。\n\n老周习惯性伸手。周禾用肩膀轻轻挡住他的手。\n周禾：今天我说了算。\n他退回右边靠着柜子。\n\n周禾放下最后一勺汤。她用指腹抹净碗沿。将碗顺势推向前方。\n\n【桥头面馆靠窗桌 · 傍晚】\n\n周禾把蓝花碗从左推向右。老周夹起一小口尝味。\n周禾：明天能卖吗？\n他看着碗没有抬头。\n\n老周拨给女儿一双筷子。把蓝花面碗向桌子中间推了半寸。\n老周：再来半碗。\n两双筷子同时伸进热气里。","分镜":[{"标题":"第一道考题","秒数":5,"场景":"S02","角色":["C01","C02"],"道具":["P03"],"景别":"中景","运镜":"跟镜","动作":"钥匙上的红线晃了一下。老周解下围裙递给周禾。周禾一手接住。","对白":"老周：新掌柜，吃什么？","旁白":"","图片提示词":"桥头面馆后厨，傍晚，中景。周禾在左手边攥着钥匙，老周在右手边把围裙的结拉松，矮灶隔在两人之间。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆后厨，傍晚，中景，跟镜，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为周禾在左手边攥着钥匙，老周在右手边把围裙的结拉松，矮灶隔在两人之间。0–1秒，钥匙上的红线晃了一下；1–4秒，老周解下围裙递给周禾；4–5秒，周禾一手接住。声音以围裙带掠过案板的声音为主。中段仅一人开口，老周：新掌柜，吃什么？ 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"柜门后","秒数":5,"场景":"S02","角色":["C01"],"道具":["P04"],"景别":"近景","运镜":"横摇","动作":"周禾伸手越过一排白碗。捧出柜子深处的蓝花小碗。她对着花纹笑了。","对白":"周禾：我的碗还在。","旁白":"","图片提示词":"桥头面馆后厨，傍晚，近景。已经系好灰围裙的周禾站在左边，打开的搪瓷柜里摆着一只蓝花小碗。周禾低马尾、白麻衬衣、素银戒。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆后厨，傍晚，近景，横摇，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒。起幅为已经系好灰围裙的周禾站在左边，打开的搪瓷柜里摆着一只蓝花小碗。0–1秒，周禾伸手越过一排白碗；1–4秒，捧出柜子深处的蓝花小碗；4–5秒，她对着花纹笑了。声音以瓷器轻碰的两声脆响为主。中段仅一人开口，周禾：我的碗还在。 保持周禾的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"不照旧","秒数":5,"场景":"S02","角色":["C01","C02"],"道具":["P04"],"景别":"中景","运镜":"固定","动作":"老周习惯性伸手。周禾用肩膀轻轻挡住他的手。他退回右边靠着柜子。","对白":"周禾：今天我说了算。","旁白":"","图片提示词":"桥头面馆后厨，傍晚，中景。左侧周禾在灶边搅拌，右侧老周垂着戴护腕的手，蓝花碗放在案板中央。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆后厨，傍晚，中景，固定，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为左侧周禾在灶边搅拌，右侧老周垂着戴护腕的手，蓝花碗放在案板中央。0–1秒，老周习惯性伸手；1–4秒，周禾用肩膀轻轻挡住他的手；4–5秒，他退回右边靠着柜子。声音以面汤翻滚的声音为主。中段仅一人开口，周禾：今天我说了算。 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"先试一口","秒数":5,"场景":"S02","角色":["C01"],"道具":["P04"],"景别":"特写","运镜":"推镜","动作":"周禾放下最后一勺汤。她用指腹抹净碗沿。将碗顺势推向前方。","对白":"","旁白":"","图片提示词":"桥头面馆后厨，傍晚，特写。蓝花面碗里卷着细面，戴银戒的手握着一把汤勺，热汤里漂着小片橙色番茄。周禾低马尾、白麻衬衣、素银戒。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆后厨，傍晚，特写，推镜，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒。起幅为蓝花面碗里卷着细面，戴银戒的手握着一把汤勺，热汤里漂着小片橙色番茄。0–1秒，周禾放下最后一勺汤；1–4秒，她用指腹抹净碗沿；4–5秒，将碗顺势推向前方。声音以汤落在面上的细响为主。无对白。保持周禾的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"老位置","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01","P04"],"景别":"中景","运镜":"固定","动作":"周禾把蓝花碗从左推向右。老周夹起一小口尝味。他看着碗没有抬头。","对白":"周禾：明天能卖吗？","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，中景。与首镜同一张木桌，周禾在左侧穿灰围裙，老周在右侧穿藏蓝短袖，旧青边碗留在左边。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，中景，固定，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为与首镜同一张木桌，周禾在左侧穿灰围裙，老周在右侧穿藏蓝短袖，旧青边碗留在左边。0–1秒，周禾把蓝花碗从左推向右；1–4秒，老周夹起一小口尝味；4–5秒，他看着碗没有抬头。声音以轻轻吸面的声音为主。中段仅一人开口，周禾：明天能卖吗？ 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"再来半碗","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01","P04"],"景别":"特写","运镜":"拉镜","动作":"老周拨给女儿一双筷子。把蓝花面碗向桌子中间推了半寸。两双筷子同时伸进热气里。","对白":"老周：再来半碗。","旁白":"","图片提示词":"桥头面馆靠窗桌，傍晚，特写。蓝花碗在右，青边碗在左，桌中央两双竹筷与开场位置一致。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。生活流写实，老面馆的杏色灯光，蒸汽柔软，木桌深浅划痕清晰，低对比。单幅画面，不加字幕。","视频提示词":"桥头面馆靠窗桌，傍晚，特写，拉镜，单个连续镜头。生活流写实。周禾低马尾、白麻衬衣、素银戒，老周花白板寸、藏蓝短袖、左腕护腕。起幅为蓝花碗在右，青边碗在左，桌中央两双竹筷与开场位置一致。0–1秒，老周拨给女儿一双筷子；1–4秒，把蓝花面碗向桌子中间推了半寸；4–5秒，两双筷子同时伸进热气里。声音以筷尖碰碗和两人的低笑为主。中段仅一人开口，老周：再来半碗。 保持周禾、老周的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}},{"id":"moon-bowl","genre":"古装推理","method":"借倒影找破绽","teaser":"有人拿两只一样的青瓷碗来退货。窑主只要了一瓢水。","tip":"同款物件用金线和黑线区分。保持左右顺序，延后揭开碗底暗记，让观众有时间自行猜测。","tags":["古装","道具特写","视线引导","光影"],"story":{"剧名":"月在碗底","简介":"客商声称两只新碗都裂了，要窑主赔整车瓷。年轻窑主用水面上的月亮找到了真正的裂口。","画幅":"16:9","画风":"南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位","角色":[{"编号":"C01","姓名":"阿盏","戏份":"主角","小传":"新接手窑口的女匠，想在开市前查清退货缘由。","性格":"惜字，目光敏锐。","外貌":"26岁女性，黑发盘成低髻，素木簪，黛蓝交领短袄，袖口扎米白棉绳。","声音":"低声，干净平稳。"},{"编号":"C02","姓名":"钱掌柜","戏份":"配角","小传":"来索赔的客商，笃信自己眼力胜过新窑主。","性格":"性急，尴尬时摸胡子。","外貌":"46岁男性，细长眉，短须，赭色交领长衫，深棕布帽。","声音":"偏亮，略带鼻音。"}],"场景":[{"编号":"S01","首集":1,"地点":"窑院验瓷台","时段":"月夜","提示词":"青石院中央长木台，左边石水缸，后面拱形窑口冒出橙光，月亮在右上方，无遮挡树荫，空镜。"}],"道具":[{"编号":"P01","首集":1,"名称":"两只青瓷盏","类型":"对照物","描述":"左盏黑线是真裂，右盏金线是釉下山纹。","提示词":"一对敞口青釉小碗并排置于木台，左碗内壁一条炭黑细缝，右碗内壁一道浅金山形纹路，器型和大小一致。"},{"编号":"P02","首集":1,"名称":"竹水勺","类型":"工具","描述":"往两碗里各舀半盏清水。","提示词":"竹节手柄连着椭圆竹勺，竹青色外皮，内壁有水光，完整侧面。"}],"剧集":[{"集号":1,"标题":"只赔一盏","简介":"黑线渗水，金线显出山峦。客商把赔偿换成了一笔新订单。","剧本":"【窑院验瓷台 · 月夜】\n\n两只青盏在木台上重重一顿。钱掌柜依次指过黑线和金线，阿盏看向他的手。\n钱掌柜：两只都裂，整车都退！\n阿盏伸手拦住他收碗。\n\n阿盏从缸里舀起清水。把水分两次斟进左盏和右盏。\n阿盏：请掌柜看月亮。\n两片水面各自映出月光。\n\n黑线下端沁出一滴水。水滴沿外壁滑到木台，晕成一枚深色圆斑。左盏的月影被涟漪打散。\n\n钱掌柜伸手想转动右盏。他收回手指，贴近查看始终干燥的盏底。\n钱掌柜：那道金线呢？\n他的眉毛挑了起来。\n\n水面最后一点晃动平息。机位缓慢升高，山形金纹在月影下连成一条完整的山脊。画面停在一轮月和一重山上。\n\n阿盏把坏盏挪到一旁。钱掌柜摸了摸胡子，又把好盏护在怀里。\n钱掌柜：有山有月的，还剩几车？\n阿盏笑着伸出两根手指。","分镜":[{"标题":"两道裂","秒数":8,"场景":"S01","角色":["C02","C01"],"道具":["P01"],"景别":"中景","运镜":"固定","动作":"两只青盏在木台上重重一顿。钱掌柜依次指过黑线和金线，阿盏看向他的手。阿盏伸手拦住他收碗。","对白":"钱掌柜：两只都裂，整车都退！","旁白":"","图片提示词":"窑院验瓷台，月夜，中景。钱掌柜在右攥住两只青盏的外沿，阿盏居左，左盏黑线右盏金纹。钱掌柜赭色长衫、布帽短须，阿盏低髻木簪、黛蓝交领袄。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，中景，固定，单个连续镜头。南方古窑写实质感。钱掌柜赭色长衫、布帽短须，阿盏低髻木簪、黛蓝交领袄。起幅为钱掌柜在右攥住两只青盏的外沿，阿盏居左，左盏黑线右盏金纹。0–2秒，两只青盏在木台上重重一顿；2–6秒，钱掌柜依次指过黑线和金线，阿盏看向他的手；6–8秒，阿盏伸手拦住他收碗。声音以清脆瓷响和窑火噼啪声为主。中段仅一人开口，钱掌柜：两只都裂，整车都退！ 保持钱掌柜、阿盏的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"借一轮月","秒数":8,"场景":"S01","角色":["C01"],"道具":["P01","P02"],"景别":"近景","运镜":"横摇","动作":"阿盏从缸里舀起清水。把水分两次斟进左盏和右盏。两片水面各自映出月光。","对白":"阿盏：请掌柜看月亮。","旁白":"","图片提示词":"窑院验瓷台，月夜，近景。竹勺在画面左侧垂下，阿盏袖口的白绳压着勺柄，两盏在右边并排。阿盏低髻木簪、黛蓝交领袄。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，近景，横摇，单个连续镜头。南方古窑写实质感。阿盏低髻木簪、黛蓝交领袄。起幅为竹勺在画面左侧垂下，阿盏袖口的白绳压着勺柄，两盏在右边并排。0–2秒，阿盏从缸里舀起清水；2–6秒，把水分两次斟进左盏和右盏；6–8秒，两片水面各自映出月光。声音以一长一短两次倒水声为主。中段仅一人开口，阿盏：请掌柜看月亮。 保持阿盏的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"先看左边","秒数":8,"场景":"S01","角色":[],"道具":["P01"],"景别":"特写","运镜":"推镜","动作":"黑线下端沁出一滴水。水滴沿外壁滑到木台，晕成一枚深色圆斑。左盏的月影被涟漪打散。","对白":"","旁白":"","图片提示词":"窑院验瓷台，月夜，特写。木台低角度，黑线盏在左，左盏外壁一滴水将落未落，右盏底部干燥。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，特写，推镜，单个连续镜头。南方古窑写实质感。起幅为木台低角度，黑线盏在左，左盏外壁一滴水将落未落，右盏底部干燥。0–2秒，黑线下端沁出一滴水；2–6秒，水滴沿外壁滑到木台，晕成一枚深色圆斑；6–8秒，左盏的月影被涟漪打散。声音以水滴打在木纹上的一声轻响为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"谁也别碰","秒数":8,"场景":"S01","角色":["C02"],"道具":["P01"],"景别":"近景","运镜":"固定","动作":"钱掌柜伸手想转动右盏。他收回手指，贴近查看始终干燥的盏底。他的眉毛挑了起来。","对白":"钱掌柜：那道金线呢？","旁白":"","图片提示词":"窑院验瓷台，月夜，近景。钱掌柜在右侧俯身，眼睛与青盏齐平，右盏的浅金纹被银色水面遮住一半。钱掌柜赭色长衫、布帽短须。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，近景，固定，单个连续镜头。南方古窑写实质感。钱掌柜赭色长衫、布帽短须。起幅为钱掌柜在右侧俯身，眼睛与青盏齐平，右盏的浅金纹被银色水面遮住一半。0–2秒，钱掌柜伸手想转动右盏；2–6秒，他收回手指，贴近查看始终干燥的盏底；6–8秒，他的眉毛挑了起来。声音以布帽擦过衣领和远处犬吠为主。中段仅一人开口，钱掌柜：那道金线呢？ 保持钱掌柜的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"釉下山","秒数":8,"场景":"S01","角色":[],"道具":["P01"],"景别":"特写","运镜":"升镜","动作":"水面最后一点晃动平息。机位缓慢升高，山形金纹在月影下连成一条完整的山脊。画面停在一轮月和一重山上。","对白":"","旁白":"","图片提示词":"窑院验瓷台，月夜，特写。右盏占据画面，浅金釉纹从盏底延至一侧，圆月的倒影在上方偏右处。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，特写，升镜，单个连续镜头。南方古窑写实质感。起幅为右盏占据画面，浅金釉纹从盏底延至一侧，圆月的倒影在上方偏右处。0–2秒，水面最后一点晃动平息；2–6秒，机位缓慢升高，山形金纹在月影下连成一条完整的山脊；6–8秒，画面停在一轮月和一重山上。声音以风吹竹叶的沙沙声为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"留下月亮","秒数":8,"场景":"S01","角色":["C01","C02"],"道具":["P01"],"景别":"中景","运镜":"拉镜","动作":"阿盏把坏盏挪到一旁。钱掌柜摸了摸胡子，又把好盏护在怀里。阿盏笑着伸出两根手指。","对白":"钱掌柜：有山有月的，还剩几车？","旁白":"","图片提示词":"窑院验瓷台，月夜，中景。阿盏在左收起黑线盏，钱掌柜双手捧着右边的金纹盏，两人的视线都落到月影上。阿盏低髻木簪、黛蓝交领袄，钱掌柜赭色长衫、布帽短须。南方古窑写实质感，月白与黛青，暖窑火作轮廓光，克制的低机位。单幅画面，不加字幕。","视频提示词":"窑院验瓷台，月夜，中景，拉镜，单个连续镜头。南方古窑写实质感。阿盏低髻木簪、黛蓝交领袄，钱掌柜赭色长衫、布帽短须。起幅为阿盏在左收起黑线盏，钱掌柜双手捧着右边的金纹盏，两人的视线都落到月影上。0–2秒，阿盏把坏盏挪到一旁；2–6秒，钱掌柜摸了摸胡子，又把好盏护在怀里；6–8秒，阿盏笑着伸出两根手指。声音以一声忍住的笑与温和窑火声为主。中段仅一人开口，钱掌柜：有山有月的，还剩几车？ 保持阿盏、钱掌柜的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}},{"id":"cat-pitch","genre":"职场喜剧","method":"把否决变成证据","teaser":"猫把第三版猫窝推下桌，却端端正正地坐进了废纸箱。","tip":"固定方形构图重复产品测试。人几乎不动，让猫的方向和落点构成笑点。猫不说话，旁白与人声分镜安排。","tags":["萌宠","喜剧停顿","产品","固定机位"],"story":{"剧名":"甲方先坐","简介":"宠物产品设计师被一只挑剔的猫逼到交稿截止前，决定把它选中的纸箱变成首款折叠猫窝。","画幅":"1:1","画风":"明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图","角色":[{"编号":"C01","姓名":"顾圆","戏份":"主角","小传":"执着于设计奖的产品设计师，今天必须交付一个猫肯睡的窝。","性格":"讲究秩序，挫败时会悄悄扶正眼镜。","外貌":"31岁女性，栗色短发，圆框黑眼镜，橙色针织马甲配白衬衫。","声音":"偏快的清亮女中音。"},{"编号":"C02","姓名":"麦粒","戏份":"配角","小传":"工作室试睡员，最喜欢躲进浅纸箱。","性格":"谨慎，先试探再安坐。","外貌":"成年橘白短毛家猫，白色四爪，橘色尾巴末端一圈白毛，左耳尖有小片白毛，无项圈。","声音":"低声呼噜，无人类台词。"}],"场景":[{"编号":"S01","首集":1,"地点":"产品试拍桌","时段":"午后","提示词":"米白无缝背景，大张浅木色方桌，左边窗光，右侧地上铺软毯，桌上留出安全活动空间。"}],"道具":[{"编号":"P01","首集":1,"名称":"云朵窝","类型":"样品","描述":"过度设计的第三版样品。","提示词":"小巧轻便的淡紫绒布猫窝，外圈有五瓣软垫，中央奶白，圆润夸张，无字。"},{"编号":"P02","首集":1,"名称":"折叠纸箱","类型":"纸样","描述":"纸角折下后成为低入口猫窝。","提示词":"浅棕色瓦楞纸浅箱，前沿有两道预折线，箱口宽，内底一张橙色薄垫，无印字。"}],"剧集":[{"集号":1,"标题":"一次通过","简介":"设计师接受了最严格的测试结果。","剧本":"【产品试拍桌 · 午后】\n\n白爪向右一推。柔软的小猫窝滑下桌面，猫留在原位。猫收回右爪端坐。\n\n顾圆看向桌下。把歪掉的眼镜慢慢扶正。\n顾圆：这已经第三版了。\n她转头望向左侧。\n\n猫向箱内探头。前后脚依次跨入浅纸箱。尾巴贴着边缘卷成一个圈。\n\n顾圆捏住预制纸折线。把前沿向外翻下一小段，留出低入口。\n顾圆：入口再低一点？\n猫把一只白爪搭在低沿上。\n\n鼻尖动了一下。猫的下巴落到纸板低沿，双眼慢慢合上。白尾尖最后晃了一下。\n\n顾圆看了看睡着的猫。把软窝挪上自己的宽凳，轻轻坐下。\n顾圆：这版，咱俩都满意。\n她和猫同时舒服地闭上眼睛。","分镜":[{"标题":"第三次退货","秒数":5,"场景":"S01","角色":["C02"],"道具":["P01"],"景别":"近景","运镜":"固定","动作":"白爪向右一推。柔软的小猫窝滑下桌面，猫留在原位。猫收回右爪端坐。","对白":"","旁白":"","图片提示词":"产品试拍桌，午后，近景。橘白猫在方桌中心，右爪已经抵住右边桌沿上的淡紫色小猫窝，猫的身体远离桌沿。麦粒是四爪雪白、尾尖有白环的橘白家猫。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，近景，固定，单个连续镜头。明快写实广告摄影。麦粒是四爪雪白、尾尖有白环的橘白家猫。起幅为橘白猫在方桌中心，右爪已经抵住右边桌沿上的淡紫色小猫窝，猫的身体远离桌沿。0–1秒，白爪向右一推；1–4秒，柔软的小猫窝滑下桌面，猫留在原位；4–5秒，猫收回右爪端坐。声音以绒布落在软毯上的闷响为主。无对白。保持毛色、四爪和尾尖白环连续。不叠加字幕或水印。"},{"标题":"再给个机会","秒数":5,"场景":"S01","角色":["C01"],"道具":[],"景别":"近景","运镜":"推镜","动作":"顾圆看向桌下。把歪掉的眼镜慢慢扶正。她转头望向左侧。","对白":"顾圆：这已经第三版了。","旁白":"","图片提示词":"产品试拍桌，午后，近景。顾圆的眼镜歪了一点，头发整齐，白背景右侧留出一小片空位。顾圆栗色短发、圆框眼镜、橙色针织马甲。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，近景，推镜，单个连续镜头。明快写实广告摄影。顾圆栗色短发、圆框眼镜、橙色针织马甲。起幅为顾圆的眼镜歪了一点，头发整齐，白背景右侧留出一小片空位。0–1秒，顾圆看向桌下；1–4秒，把歪掉的眼镜慢慢扶正；4–5秒，她转头望向左侧。声音以短暂沉默后的一声叹气为主。中段仅一人开口，顾圆：这已经第三版了。 保持顾圆的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"自带方案","秒数":5,"场景":"S01","角色":["C02"],"道具":["P02"],"景别":"中景","运镜":"固定","动作":"猫向箱内探头。前后脚依次跨入浅纸箱。尾巴贴着边缘卷成一个圈。","对白":"","旁白":"","图片提示词":"产品试拍桌，午后，中景。橘白猫蹲在纸箱左边，前沿两道压痕可见，橙垫露在箱底。麦粒是四爪雪白、尾尖有白环的橘白家猫。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，中景，固定，单个连续镜头。明快写实广告摄影。麦粒是四爪雪白、尾尖有白环的橘白家猫。起幅为橘白猫蹲在纸箱左边，前沿两道压痕可见，橙垫露在箱底。0–1秒，猫向箱内探头；1–4秒，前后脚依次跨入浅纸箱；4–5秒，尾巴贴着边缘卷成一个圈。声音以纸板轻轻弯曲和一声满足的呼噜为主。无对白。保持毛色、四爪和尾尖白环连续。不叠加字幕或水印。"},{"标题":"现场改稿","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P02"],"景别":"特写","运镜":"固定","动作":"顾圆捏住预制纸折线。把前沿向外翻下一小段，留出低入口。猫把一只白爪搭在低沿上。","对白":"顾圆：入口再低一点？","旁白":"","图片提示词":"产品试拍桌，午后，特写。箱前两道折线在下沿，顾圆的双手从两侧扶住箱壁，猫坐在后半部。顾圆栗色短发、圆框眼镜、橙色针织马甲，麦粒是四爪雪白、尾尖有白环的橘白家猫。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，特写，固定，单个连续镜头。明快写实广告摄影。顾圆栗色短发、圆框眼镜、橙色针织马甲，麦粒是四爪雪白、尾尖有白环的橘白家猫。起幅为箱前两道折线在下沿，顾圆的双手从两侧扶住箱壁，猫坐在后半部。0–1秒，顾圆捏住预制纸折线；1–4秒，把前沿向外翻下一小段，留出低入口；4–5秒，猫把一只白爪搭在低沿上。声音以瓦楞纸折开的两声咔嗒为主。中段仅一人开口，顾圆：入口再低一点？ 保持顾圆的服装和麦粒的毛色连续。不叠加字幕或水印。"},{"标题":"审核意见","秒数":5,"场景":"S01","角色":["C02"],"道具":["P02"],"景别":"特写","运镜":"横摇","动作":"鼻尖动了一下。猫的下巴落到纸板低沿，双眼慢慢合上。白尾尖最后晃了一下。","对白":"","旁白":"","图片提示词":"产品试拍桌，午后，特写。橘白猫下巴离折下的前沿只差一点距离，白爪垫在旁边。麦粒是四爪雪白、尾尖有白环的橘白家猫。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，特写，横摇，单个连续镜头。明快写实广告摄影。麦粒是四爪雪白、尾尖有白环的橘白家猫。起幅为橘白猫下巴离折下的前沿只差一点距离，白爪垫在旁边。0–1秒，鼻尖动了一下；1–4秒，猫的下巴落到纸板低沿，双眼慢慢合上；4–5秒，白尾尖最后晃了一下。声音以完整连续的呼噜声为主。无对白。保持毛色、四爪和尾尖白环连续。不叠加字幕或水印。"},{"标题":"给甲方让座","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01","P02"],"景别":"中景","运镜":"拉镜","动作":"顾圆看了看睡着的猫。把软窝挪上自己的宽凳，轻轻坐下。她和猫同时舒服地闭上眼睛。","对白":"顾圆：这版，咱俩都满意。","旁白":"","图片提示词":"产品试拍桌，午后，中景。猫在桌上纸箱内睡觉，桌下顾圆站在淡紫色软窝旁，橙色针织马甲呼应箱底橙垫。顾圆栗色短发、圆框眼镜、橙色针织马甲，麦粒是四爪雪白、尾尖有白环的橘白家猫。明快写实广告摄影，奶油白背景与柑橘橙点缀，柔和顶侧光，干净的方形构图。单幅画面，不加字幕。","视频提示词":"产品试拍桌，午后，中景，拉镜，单个连续镜头。明快写实广告摄影。顾圆栗色短发、圆框眼镜、橙色针织马甲，麦粒是四爪雪白、尾尖有白环的橘白家猫。起幅为猫在桌上纸箱内睡觉，桌下顾圆站在淡紫色软窝旁，橙色针织马甲呼应箱底橙垫。0–1秒，顾圆看了看睡着的猫；1–4秒，把软窝挪上自己的宽凳，轻轻坐下；4–5秒，她和猫同时舒服地闭上眼睛。声音以椅脚微响与猫呼噜的对拍为主。中段仅一人开口，顾圆：这版，咱俩都满意。 保持顾圆的服装和麦粒的毛色连续。不叠加字幕或水印。"}]}]}},{"id":"minute-bank","genre":"轻科幻","method":"给奇观一条规则","teaser":"咖啡先离开杯子。一分钟后，最后一班环线就要把两人送往不同的城市。","tip":"在宽银幕两端安排两个人。每镜只让同一件东西漂移，并指定停止位置，保留连续的运动方向。","tags":["宽银幕","微重力","双人调度","浪漫"],"story":{"剧名":"失重一分钟","简介":"环线列车进入一分钟低重力区。两个一直靠纸条聊天的乘客得赶在重力恢复前决定，还要不要继续这段对话。","画幅":"21:9","画风":"近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图","角色":[{"编号":"C01","姓名":"路音","戏份":"主角","小传":"声学工程师，习惯在早班车给对座的陌生人递字条，今天即将调职。","性格":"习惯精确，面对感情总晚半拍。","外貌":"28岁女性，黑色直发挽低髻，烟蓝风衣，胸口佩一枚银色小圆别针。","声音":"低柔女声，停顿克制。"},{"编号":"C02","姓名":"许平","戏份":"配角","小传":"常坐在路音对面的面包师，打算把最后一张纸条亲手交给她。","性格":"做事慢，回答很快。","外貌":"30岁男性，深棕短发，浅色帆布夹克，内搭锈红色上衣，袖口沾少许白色面粉。","声音":"自然暖男声，语速不紧不慢。"}],"场景":[{"编号":"S01","首集":1,"地点":"城际环线对坐区","时段":"破晓","提示词":"宽阔落地舷窗占据后墙，窗外粉色晨雾。左侧与右侧各一张相对的深蓝座椅，桌板固定在窗下中间，过道安静。"}],"道具":[{"编号":"P01","首集":1,"名称":"密封咖啡杯","类型":"计时线索","描述":"杯内的液滴显示重力状态。","提示词":"透明圆筒杯带黑色密封盖，半杯黑咖啡，杯底银色磁吸底座，水平正面视图，杯身无文字。"},{"编号":"P02","首集":1,"名称":"蓝纸船","类型":"信物","描述":"折纸代替最后一封信。","提示词":"单张天蓝色便签折成的掌心小纸船，船尖有一个芝麻大的红点，折痕清楚，无字。"}],"剧集":[{"集号":1,"标题":"下一站之前","简介":"纸船没有漂到终点，两个人却在中间相遇。","剧本":"【城际环线对坐区 · 破晓】\n\n一滴黑咖啡在密封杯内脱离液面。液滴缓慢向上漂到透明盖内侧，杯身完全静止。它停在杯盖下一指处。\n\n路音抬眼看对座。用指尖点点玻璃窗外远处的分岔轨道，许平跟着看。\n路音：一分钟后，我就要换线了。\n他把手伸向夹克口袋。\n\n许平张开右手。用指尖朝左轻送纸船，纸船离手后沿水平方向滑行。\n许平：最后一张，没写。\n他停在原位看着它。\n\n纸船慢慢向左靠近路音。路音用指尖在船头轻点一下，纸船改向右漂行。\n路音：那就当面说。\n纸船停在两人正中间。\n\n许平伸出手掌。路音从左边伸手，两人共同托住蓝船。\n许平：明天，一起吃早餐？\n纸船落在两人交叠的掌心。\n\n杯里的咖啡滴回液面。两人顺势把纸船放在桌上，手却都没有收回。\n路音：明天太久了。就今天。\n车窗外第二条轨道汇入同一方向。","分镜":[{"标题":"向上落","秒数":10,"场景":"S01","角色":[],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"一滴黑咖啡在密封杯内脱离液面。液滴缓慢向上漂到透明盖内侧，杯身完全静止。它停在杯盖下一指处。","对白":"","旁白":"","图片提示词":"城际环线对坐区，破晓，特写。磁吸透明杯固定在车窗边，杯盖紧闭，咖啡液面刚向上隆起，远处是粉色天际线。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，特写，固定，单个连续镜头。近未来通勤车厢。起幅为磁吸透明杯固定在车窗边，杯盖紧闭，咖啡液面刚向上隆起，远处是粉色天际线。0–2秒，一滴黑咖啡在密封杯内脱离液面；2–8秒，液滴缓慢向上漂到透明盖内侧，杯身完全静止；8–10秒，它停在杯盖下一指处。声音以轨道低鸣和一次短促提示音为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"只剩六十秒","秒数":10,"场景":"S01","角色":["C01","C02"],"道具":["P01"],"景别":"中景","运镜":"拉镜","动作":"路音抬眼看对座。用指尖点点玻璃窗外远处的分岔轨道，许平跟着看。他把手伸向夹克口袋。","对白":"路音：一分钟后，我就要换线了。","旁白":"","图片提示词":"城际环线对坐区，破晓，中景。路音在画面最左，许平在最右，二人坐在对座，透明杯在桌面中心，窗外缓慢移动。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，中景，拉镜，单个连续镜头。近未来通勤车厢。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。起幅为路音在画面最左，许平在最右，二人坐在对座，透明杯在桌面中心，窗外缓慢移动。0–2秒，路音抬眼看对座；2–8秒，用指尖点点玻璃窗外远处的分岔轨道，许平跟着看；8–10秒，他把手伸向夹克口袋。声音以从车窗下方传来的气流声为主。中段仅一人开口，路音：一分钟后，我就要换线了。 保持路音、许平的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"最后一张","秒数":10,"场景":"S01","角色":["C02"],"道具":["P02"],"景别":"近景","运镜":"推镜","动作":"许平张开右手。用指尖朝左轻送纸船，纸船离手后沿水平方向滑行。他停在原位看着它。","对白":"许平：最后一张，没写。","旁白":"","图片提示词":"城际环线对坐区，破晓，近景。许平在右侧面朝左，蓝纸船扣在他松开的掌心，袖口留有面粉痕迹。许平棕色短发、浅帆布夹克、锈红内搭。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，近景，推镜，单个连续镜头。近未来通勤车厢。许平棕色短发、浅帆布夹克、锈红内搭。起幅为许平在右侧面朝左，蓝纸船扣在他松开的掌心，袖口留有面粉痕迹。0–2秒，许平张开右手；2–8秒，用指尖朝左轻送纸船，纸船离手后沿水平方向滑行；8–10秒，他停在原位看着它。声音以纸张舒展的窸窣声为主。中段仅一人开口，许平：最后一张，没写。 保持许平的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"过界","秒数":10,"场景":"S01","角色":["C01","C02"],"道具":["P02"],"景别":"中景","运镜":"横摇","动作":"纸船慢慢向左靠近路音。路音用指尖在船头轻点一下，纸船改向右漂行。纸船停在两人正中间。","对白":"路音：那就当面说。","旁白":"","图片提示词":"城际环线对坐区，破晓，中景。两位乘客坐在左右画缘，纸船从右向左漂在胸口高度，左边的路音伸出食指。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，中景，横摇，单个连续镜头。近未来通勤车厢。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。起幅为两位乘客坐在左右画缘，纸船从右向左漂在胸口高度，左边的路音伸出食指。0–2秒，纸船慢慢向左靠近路音；2–8秒，路音用指尖在船头轻点一下，纸船改向右漂行；8–10秒，纸船停在两人正中间。声音以指甲碰到硬纸边的轻响为主。中段仅一人开口，路音：那就当面说。 保持路音、许平的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"越过中线","秒数":10,"场景":"S01","角色":["C01","C02"],"道具":["P02"],"景别":"近景","运镜":"固定","动作":"许平伸出手掌。路音从左边伸手，两人共同托住蓝船。纸船落在两人交叠的掌心。","对白":"许平：明天，一起吃早餐？","旁白":"","图片提示词":"城际环线对坐区，破晓，近景。特宽构图里两人从左右同时前倾，纸船悬在中间偏下，前景两只手仍有间隙。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，近景，固定，单个连续镜头。近未来通勤车厢。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。起幅为特宽构图里两人从左右同时前倾，纸船悬在中间偏下，前景两只手仍有间隙。0–2秒，许平伸出手掌；2–8秒，路音从左边伸手，两人共同托住蓝船；8–10秒，纸船落在两人交叠的掌心。声音以低鸣渐强与两人浅浅的呼吸为主。中段仅一人开口，许平：明天，一起吃早餐？ 保持路音、许平的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"有了重量","秒数":10,"场景":"S01","角色":["C01","C02"],"道具":["P01","P02"],"景别":"中景","运镜":"拉镜","动作":"杯里的咖啡滴回液面。两人顺势把纸船放在桌上，手却都没有收回。车窗外第二条轨道汇入同一方向。","对白":"路音：明天太久了。就今天。","旁白":"","图片提示词":"城际环线对坐区，破晓，中景。两人仍在对座，蓝船被两双手托在窗前，桌上透明杯内一滴咖啡悬在盖下。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。近未来通勤车厢，蓝灰金属、玫瑰色晨曦、柔和反射，电影宽银幕构图。单幅画面，不加字幕。","视频提示词":"城际环线对坐区，破晓，中景，拉镜，单个连续镜头。近未来通勤车厢。路音黑发低髻、烟蓝风衣、银圆别针，许平棕色短发、浅帆布夹克、锈红内搭。起幅为两人仍在对座，蓝船被两双手托在窗前，桌上透明杯内一滴咖啡悬在盖下。0–2秒，杯里的咖啡滴回液面；2–8秒，两人顺势把纸船放在桌上，手却都没有收回；8–10秒，车窗外第二条轨道汇入同一方向。声音以液滴落入咖啡的一声轻响，接列车到站铃为主。中段仅一人开口，路音：明天太久了。就今天。 保持路音、许平的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}},{"id":"spring-kiln","genre":"茶饮短片","method":"用动作做产品证明","teaser":"客人买茶却拒绝开罐，要先听一听山上的风。","tip":"产品镜头保留同一条斜射光和同一只茶罐。把声音从盒内的沙响接到竹林，让品牌位置留给剪辑后期。","tags":["茶叶","产品质感","声音转场","自然光"],"story":{"剧名":"茶里有风","简介":"一位离乡许久的客人想带一份春风回去。制茶师用一只竹罐和窗外的竹叶完成了这笔订单。","画幅":"3:4","画风":"自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维","角色":[{"编号":"C01","姓名":"苏师傅","戏份":"主角","小传":"做了二十年茶，懂得客人在找故乡的气味。","性格":"耐心，愿意让客人先试。","外貌":"47岁女性，黑白相间的短发，浅苔绿色棉麻立领上衣，指尖有浅茶渍。","声音":"柔和沉稳的女声，略带笑意。"},{"编号":"C02","姓名":"沈林","戏份":"配角","小传":"回乡探亲，即将回到没有竹林的城市。","性格":"不喜寒暄，说话直白。","外貌":"32岁男性，寸头，米色薄夹克，深蓝肩带从右肩斜过胸前。","声音":"低缓男声，普通话。"}],"场景":[{"编号":"S01","首集":1,"地点":"山脚茶屋窗台","时段":"清晨","提示词":"浅色竹桌，右边敞开一扇木窗，窗外成片竹林，晨光从右上角斜照桌面，桌上无招牌。"}],"道具":[{"编号":"P01","首集":1,"名称":"竹茶罐","类型":"产品","描述":"拿在手里像一段竹子，摇动时发出干茶的声响。","提示词":"手掌高的本色竹筒，平盖套合，盖缘绕一圈深绿细麻绳，细腻自然的纵向竹纹，罐身无标志。"},{"编号":"P02","首集":1,"名称":"春茶","类型":"产品","描述":"细叶干茶在竹罐中摩擦发声。","提示词":"少量弯曲的浅绿干茶平铺在素白茶则上，叶缘薄而透光，细绒毛可见，无其他摆件。"}],"剧集":[{"集号":1,"标题":"带得走的风","简介":"苏师傅先交给客人一阵声音，才把茶装进他的行囊。","剧本":"【山脚茶屋窗台 · 清晨】\n\n苏师傅正要掀盖。沈林从左侧抬手示意先别开。\n沈林：我想买点山风。\n细麻绳在盖沿停止晃动。\n\n苏师傅把茶则放低。干茶滑进竹罐，只装到一半。最后一片茶叶从边缘翻落。\n\n苏师傅把罐子轻轻向右倾斜。罐里茶叶滑过内壁，她再向左倾回。\n苏师傅：你听。\n双手托住罐子停下。\n\n窗外一枝竹叶轻抖。一阵风从右向左掠过竹林，窗格中的影子一起晃动。窗框上最后一片叶影停住。\n\n沈林闭上眼。把罐子慢慢翻转，听茶叶滑动。\n沈林：就是这个声音。\n眉间的细纹舒展开来。\n\n沈林的手握住竹罐下半部。他带着罐子向右离开画面。一小片竹影在空桌面上摇曳。","分镜":[{"标题":"先别开","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"苏师傅正要掀盖。沈林从左侧抬手示意先别开。细麻绳在盖沿停止晃动。","对白":"沈林：我想买点山风。","旁白":"","图片提示词":"山脚茶屋窗台，清晨，特写。贴近竹罐平盖，一只带茶渍的手搭在绳边，米色袖口和一只竖起的手掌从左侧入画。苏师傅灰白短发、苔绿色立领衫，沈林寸头、米色夹克、深蓝斜肩带。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，特写，固定，单个连续镜头。自然光微距。苏师傅灰白短发、苔绿色立领衫，沈林寸头、米色夹克、深蓝斜肩带。起幅为贴近竹罐平盖，一只带茶渍的手搭在绳边，米色袖口和一只竖起的手掌从左侧入画。0–1秒，苏师傅正要掀盖；1–4秒，沈林从左侧抬手示意先别开；4–5秒，细麻绳在盖沿停止晃动。声音以竹盖轻轻一碰为主。中段仅一人开口，沈林：我想买点山风。 保持苏师傅、沈林的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"留一半空","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01","P02"],"景别":"近景","运镜":"推镜","动作":"苏师傅把茶则放低。干茶滑进竹罐，只装到一半。最后一片茶叶从边缘翻落。","对白":"","旁白":"","图片提示词":"山脚茶屋窗台，清晨，近景。开口竹筒在右，苏师傅从左举起白瓷茶则，叶片斜对晨光。苏师傅灰白短发、苔绿色立领衫。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，近景，推镜，单个连续镜头。自然光微距。苏师傅灰白短发、苔绿色立领衫。起幅为开口竹筒在右，苏师傅从左举起白瓷茶则，叶片斜对晨光。0–1秒，苏师傅把茶则放低；1–4秒，干茶滑进竹罐，只装到一半；4–5秒，最后一片茶叶从边缘翻落。声音以细叶层层落在竹底的沙响为主。无对白。保持苏师傅的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"晃一下","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"苏师傅把罐子轻轻向右倾斜。罐里茶叶滑过内壁，她再向左倾回。双手托住罐子停下。","对白":"苏师傅：你听。","旁白":"","图片提示词":"山脚茶屋窗台，清晨，特写。盖好的竹罐横躺在苏师傅双手之间，深绿麻绳在画面右侧，窗外竹影虚化。苏师傅灰白短发、苔绿色立领衫。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，特写，固定，单个连续镜头。自然光微距。苏师傅灰白短发、苔绿色立领衫。起幅为盖好的竹罐横躺在苏师傅双手之间，深绿麻绳在画面右侧，窗外竹影虚化。0–1秒，苏师傅把罐子轻轻向右倾斜；1–4秒，罐里茶叶滑过内壁，她再向左倾回；4–5秒，双手托住罐子停下。声音以清晰的左右两次沙沙声为主。中段仅一人开口，苏师傅：你听。 保持苏师傅的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"风接上了","秒数":5,"场景":"S01","角色":[],"道具":[],"景别":"中景","运镜":"横摇","动作":"窗外一枝竹叶轻抖。一阵风从右向左掠过竹林，窗格中的影子一起晃动。窗框上最后一片叶影停住。","对白":"","旁白":"","图片提示词":"山脚茶屋窗台，清晨，中景。镜头对准木窗边缘，窗外细竹静止，逆光里的绿叶纹理清晰。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，中景，横摇，单个连续镜头。自然光微距。起幅为镜头对准木窗边缘，窗外细竹静止，逆光里的绿叶纹理清晰。0–1秒，窗外一枝竹叶轻抖；1–4秒，一阵风从右向左掠过竹林，窗格中的影子一起晃动；4–5秒，窗框上最后一片叶影停住。声音以竹叶摩擦，节奏承接上一镜的干茶声为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"再听一次","秒数":5,"场景":"S01","角色":["C02"],"道具":["P01"],"景别":"近景","运镜":"推镜","动作":"沈林闭上眼。把罐子慢慢翻转，听茶叶滑动。眉间的细纹舒展开来。","对白":"沈林：就是这个声音。","旁白":"","图片提示词":"山脚茶屋窗台，清晨，近景。沈林把竹罐停在右耳边，眼睛看向窗外斜光，深蓝背带清晰。沈林寸头、米色夹克、深蓝斜肩带。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，近景，推镜，单个连续镜头。自然光微距。沈林寸头、米色夹克、深蓝斜肩带。起幅为沈林把竹罐停在右耳边，眼睛看向窗外斜光，深蓝背带清晰。0–1秒，沈林闭上眼；1–4秒，把罐子慢慢翻转，听茶叶滑动；4–5秒，眉间的细纹舒展开来。声音以近处干茶声和远处竹叶声逐渐重合为主。中段仅一人开口，沈林：就是这个声音。 保持沈林的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"装进行囊","秒数":5,"场景":"S01","角色":["C02"],"道具":["P01"],"景别":"特写","运镜":"拉镜","动作":"沈林的手握住竹罐下半部。他带着罐子向右离开画面。一小片竹影在空桌面上摇曳。","对白":"","旁白":"","图片提示词":"山脚茶屋窗台，清晨，特写。竹罐竖在桌面右边，深绿绳圈亮起一道轮廓光，左侧是一片完整的浅色桌面。沈林寸头、米色夹克、深蓝斜肩带。自然光微距，浅竹色与苔藓绿，低饱和，逆光看得见茶叶边缘和竹纤维。单幅画面，不加字幕。","视频提示词":"山脚茶屋窗台，清晨，特写，拉镜，单个连续镜头。自然光微距。沈林寸头、米色夹克、深蓝斜肩带。起幅为竹罐竖在桌面右边，深绿绳圈亮起一道轮廓光，左侧是一片完整的浅色桌面。0–1秒，沈林的手握住竹罐下半部；1–4秒，他带着罐子向右离开画面；4–5秒，一小片竹影在空桌面上摇曳。声音以一声很轻的关门声，竹风仍在为主。无对白。保持沈林的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}},{"id":"paper-tide","genre":"纸艺奇幻","method":"把抽象感受变成一件东西","teaser":"纸海退潮了，所有的蓝色都跑进了邮差的口袋。","tip":"让纸纹、撕边和折痕在六个镜头里一直可见。每次只移动一层纸，靠前后遮挡表达潮水的进退。","tags":["纸艺","定格质感","无对白","色彩变化"],"story":{"剧名":"口袋里的潮汐","简介":"一位纸邮差偷藏了一片海当纪念品。码头上搁浅的船让他改了主意。","画幅":"4:3","画风":"手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度","角色":[{"编号":"C01","姓名":"蓝叔","戏份":"主角","小传":"为群岛送信的纸偶邮差，即将告别大海。","性格":"喜欢收藏沿途的颜色。","外貌":"成年男性纸偶，赭黄纸外套，胸前大方口袋，靛蓝纸帽，圆脸上两点墨色眼睛，手脚为简单折纸结构。","声音":"全片无对白，靠衣料纸响表达。"}],"场景":[{"编号":"S01","首集":1,"地点":"纸板码头","时段":"上午","提示词":"米色纸板搭建短码头，右侧是一盏红纸灯塔，前景沙滩由三层不同颜色的素纸叠成，天空留白。"}],"道具":[{"编号":"P01","首集":1,"名称":"群青海浪","类型":"纸景","描述":"可从纸偶口袋中抽出的连续波浪。","提示词":"一条长长的群青色折纸带，波浪形白色撕边，整条折成手风琴形，俯拍展示纤维纸纹。"},{"编号":"P02","首集":1,"名称":"白帆船","类型":"纸模","描述":"海浪退走后会侧倒的纸船。","提示词":"一艘白色折纸小船，单桅三角纸帆，帆角一枚红圆点，底部折痕鲜明。"}],"剧集":[{"集号":1,"标题":"还给海","简介":"邮差重新放开海浪，最后留住了一点颜色。","剧本":"【纸板码头 · 上午】\n\n海面像手风琴一样突然折起一层。群青纸带从海面逐层收进蓝叔的方口袋。只剩米白色纸沙滩。\n\n帆船晃动一下。船身向右侧慢慢倾倒。纸帆平贴在沙滩上。\n\n蓝叔低头看向地面。他把满满一口袋的蓝色向上托起，回望右边。两只纸手停在口袋边。\n\n蓝叔拉出蓝色带头。他松开双手，第一道折痕展开。白色撕边从画面底部滑出。\n\n纸浪沿沙滩从左向右逐格展开。波浪从船底托起白帆船，船身重新立直。船头向红灯塔轻轻移动。\n\n蓝叔指尖划过那道蓝痕。他把空口袋拍平，蓝痕仍然留在纸上。镜头退后，白船在他肩后驶远。","分镜":[{"标题":"卷走海面","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"中景","运镜":"固定","动作":"海面像手风琴一样突然折起一层。群青纸带从海面逐层收进蓝叔的方口袋。只剩米白色纸沙滩。","对白":"","旁白":"","图片提示词":"纸板码头，上午，中景。蓝叔站在码头左端，胸前口袋夹住群青纸带的一角，波浪在画面下方铺开。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，中景，固定，单个连续镜头。手工剪纸定格质感。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。起幅为蓝叔站在码头左端，胸前口袋夹住群青纸带的一角，波浪在画面下方铺开。0–1秒，海面像手风琴一样突然折起一层；1–4秒，群青纸带从海面逐层收进蓝叔的方口袋；4–5秒，只剩米白色纸沙滩。声音以三次清晰的折纸脆响为主。无对白。保持纸偶造型和纸张纹理连续。不叠加字幕或水印。"},{"标题":"搁浅","秒数":5,"场景":"S01","角色":[],"道具":["P02"],"景别":"近景","运镜":"固定","动作":"帆船晃动一下。船身向右侧慢慢倾倒。纸帆平贴在沙滩上。","对白":"","旁白":"","图片提示词":"纸板码头，上午，近景。白帆船立在几道裸露的米色折痕上，帆角红点在画面中心，右侧远处是红纸灯塔。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，近景，固定，单个连续镜头。手工剪纸定格质感。起幅为白帆船立在几道裸露的米色折痕上，帆角红点在画面中心，右侧远处是红纸灯塔。0–1秒，帆船晃动一下；1–4秒，船身向右侧慢慢倾倒；4–5秒，纸帆平贴在沙滩上。声音以纸板轻轻倒下的一声扑响为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"一片太重的蓝","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"近景","运镜":"推镜","动作":"蓝叔低头看向地面。他把满满一口袋的蓝色向上托起，回望右边。两只纸手停在口袋边。","对白":"","旁白":"","图片提示词":"纸板码头，上午，近景。蓝叔鼓起的口袋向下坠，一小段蓝色纸边露在外面，纸帽压低。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，近景，推镜，单个连续镜头。手工剪纸定格质感。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。起幅为蓝叔鼓起的口袋向下坠，一小段蓝色纸边露在外面，纸帽压低。0–1秒，蓝叔低头看向地面；1–4秒，他把满满一口袋的蓝色向上托起，回望右边；4–5秒，两只纸手停在口袋边。声音以纸张不堪重负的细响为主。无对白。保持纸偶造型和纸张纹理连续。不叠加字幕或水印。"},{"标题":"放手","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"特写","运镜":"固定","动作":"蓝叔拉出蓝色带头。他松开双手，第一道折痕展开。白色撕边从画面底部滑出。","对白":"","旁白":"","图片提示词":"纸板码头，上午，特写。方口袋占画面上半部，蓝叔两只折纸手掐着蓝色纸带头，纸纹清楚。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，特写，固定，单个连续镜头。手工剪纸定格质感。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。起幅为方口袋占画面上半部，蓝叔两只折纸手掐着蓝色纸带头，纸纹清楚。0–1秒，蓝叔拉出蓝色带头；1–4秒，他松开双手，第一道折痕展开；4–5秒，白色撕边从画面底部滑出。声音以撕边擦过衣袋的轻响为主。无对白。保持纸偶造型和纸张纹理连续。不叠加字幕或水印。"},{"标题":"涨潮","秒数":5,"场景":"S01","角色":[],"道具":["P01","P02"],"景别":"中景","运镜":"跟镜","动作":"纸浪沿沙滩从左向右逐格展开。波浪从船底托起白帆船，船身重新立直。船头向红灯塔轻轻移动。","对白":"","旁白":"","图片提示词":"纸板码头，上午，中景。侧躺的白帆船静止在右边，群青色折纸带从左沿伸入下方，灯塔仍在远处。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，中景，跟镜，单个连续镜头。手工剪纸定格质感。起幅为侧躺的白帆船静止在右边，群青色折纸带从左沿伸入下方，灯塔仍在远处。0–1秒，纸浪沿沙滩从左向右逐格展开；1–4秒，波浪从船底托起白帆船，船身重新立直；4–5秒，船头向红灯塔轻轻移动。声音以逐渐舒展的纸声接一声遥远汽笛为主。无对白。仅拍物件与环境，画面中无人。不叠加字幕或水印。"},{"标题":"纪念品","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01","P02"],"景别":"特写","运镜":"拉镜","动作":"蓝叔指尖划过那道蓝痕。他把空口袋拍平，蓝痕仍然留在纸上。镜头退后，白船在他肩后驶远。","对白":"","旁白":"","图片提示词":"纸板码头，上午，特写。蓝叔衣袋上的一弯蓝色压痕处在焦点内，背景是群青海面和一只白船。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。手工剪纸定格质感，纤维撕边、层叠投影、赭黄和群青色，侧光柔和，保留纸张厚度。单幅画面，不加字幕。","视频提示词":"纸板码头，上午，特写，拉镜，单个连续镜头。手工剪纸定格质感。蓝叔是赭黄方口袋外套、靛蓝帽的成年男纸偶。起幅为蓝叔衣袋上的一弯蓝色压痕处在焦点内，背景是群青海面和一只白船。0–1秒，蓝叔指尖划过那道蓝痕；1–4秒，他把空口袋拍平，蓝痕仍然留在纸上；4–5秒，镜头退后，白船在他肩后驶远。声音以一声轻轻拍打和舒缓的纸浪起伏声为主。无对白。保持纸偶造型和纸张纹理连续。不叠加字幕或水印。"}]}]}},{"id":"empty-chair","genre":"职场反转","method":"让配角拥有最后一票","teaser":"发布会开始，设计师当众抽走了台上唯一一把椅子。","tip":"视线跟着椅子从台上降到台下。开场把椅腿的细节留在前景，最后用同机位回收。","tags":["地位反转","会议室","短对白","动作衔接"],"story":{"剧名":"空椅子的报价","简介":"家具品牌要以低价量产一把椅子。年轻设计师把签样权交给了真正让它站稳的人。","画幅":"9:16","画风":"都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然","角色":[{"编号":"C01","姓名":"唐宁","戏份":"主角","小传":"第一次独立做发布会的家具设计师，想让被遗漏的工艺师拿回署名。","性格":"克制，说话时直视听者。","外貌":"27岁女性，黑色利落短发，白色短款西装搭配深灰长裤，银色圆耳钉。","声音":"利落偏低女声，尾音干净。"},{"编号":"C02","姓名":"林经理","戏份":"配角","小传":"负责采购，觉得换个便宜的连接件无关紧要。","性格":"急于签样，讲话很少停顿。","外貌":"40岁男性，窄框眼镜，炭色西装，深蓝领带，白衬衫。","声音":"偏快的中音。"},{"编号":"C03","姓名":"吴师傅","戏份":"配角","小传":"负责把样椅做出来的木工，刚被安排到台下收工具。","性格":"先试一遍，再给结论。","外貌":"56岁女性，银灰低马尾，墨绿工作衫，棕色帆布围裙，右胸口袋插一支短木铅笔。","声音":"略沙哑，言简意赅。"}],"场景":[{"编号":"S01","首集":1,"地点":"小型家具发布厅","时段":"上午","提示词":"炭灰墙面，中间一块很低的浅木展示台，台下左侧是工具桌，竖向白色灯带沿侧墙延伸，背景整洁。"}],"道具":[{"编号":"P01","首集":1,"名称":"样椅","类型":"主道具","描述":"椅座下有一个缺少木楔的燕尾槽。","提示词":"白蜡木直背椅，方形座面，右前腿接合处有窄窄的燕尾槽，浅色直木纹，单件产品清晰侧视。"},{"编号":"P02","首集":1,"名称":"胡桃木楔","类型":"工艺件","描述":"深色木楔锁紧接缝，是被压价删去的部分。","提示词":"短小深棕色燕尾形木楔，沿长边有斜面，木纹温润，纯色背景微距。"},{"编号":"P03","首集":1,"名称":"签样板","类型":"工作用品","描述":"交给最后确认样椅的人。","提示词":"哑黑色板夹，夹一张浅灰空白样纸，侧边卡一支银色笔，表面无字。"}],"剧集":[{"集号":1,"标题":"还差一笔","简介":"唐宁用接缝里的一片深色木楔，替吴师傅要回了签样的位置。","剧本":"【小型家具发布厅 · 上午】\n\n唐宁把空椅子从灯下抽出。她转向台下左边，林经理拿着板夹追上半步。\n唐宁：这把不能签。\n椅腿停在台阶边缘。\n\n林经理迅速眨了下眼。他把签样板向镜头方向递出。\n林经理：就省一块小木头。\n手停在画面中央。\n\n唐宁轻轻按下椅面。右前腿接缝随压力明显错开一线。她抬手，接缝回弹。\n\n唐宁扶稳椅背。吴师傅看了一眼空槽，摊开掌心。\n吴师傅：少了它，迟早会松。\n深色木楔正对浅色接缝。\n\n吴师傅沿槽口推入木楔。她用掌根压实，再按了一次椅面。深色木楔与浅色表面齐平，接缝纹丝不动。\n\n唐宁从林经理手里接过板夹。她转身把板夹和银笔交给吴师傅。\n唐宁：共同设计，您先签。\n吴师傅接过笔，抬头与唐宁相视一笑。","分镜":[{"标题":"撤样","秒数":5,"场景":"S01","角色":["C01","C02"],"道具":["P01","P03"],"景别":"中景","运镜":"跟镜","动作":"唐宁把空椅子从灯下抽出。她转向台下左边，林经理拿着板夹追上半步。椅腿停在台阶边缘。","对白":"唐宁：这把不能签。","旁白":"","图片提示词":"小型家具发布厅，上午，中景。唐宁一手握住台上木椅靠背，林经理在她右侧举着签样板，椅子无人落座。唐宁黑色短发、白西装、银耳钉，林经理窄框眼镜、炭色西装、深蓝领带。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，中景，跟镜，单个连续镜头。都市商业剧情。唐宁黑色短发、白西装、银耳钉，林经理窄框眼镜、炭色西装、深蓝领带。起幅为唐宁一手握住台上木椅靠背，林经理在她右侧举着签样板，椅子无人落座。0–1秒，唐宁把空椅子从灯下抽出；1–4秒，她转向台下左边，林经理拿着板夹追上半步；4–5秒，椅腿停在台阶边缘。声音以椅脚短促擦过木台的声音为主。中段仅一人开口，唐宁：这把不能签。 保持唐宁、林经理的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"便宜一点","秒数":5,"场景":"S01","角色":["C02"],"道具":["P03"],"景别":"近景","运镜":"固定","动作":"林经理迅速眨了下眼。他把签样板向镜头方向递出。手停在画面中央。","对白":"林经理：就省一块小木头。","旁白":"","图片提示词":"小型家具发布厅，上午，近景。林经理站右边，板夹停在半空，眼镜反着白灯带，视线向左下。林经理窄框眼镜、炭色西装、深蓝领带。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，近景，固定，单个连续镜头。都市商业剧情。林经理窄框眼镜、炭色西装、深蓝领带。起幅为林经理站右边，板夹停在半空，眼镜反着白灯带，视线向左下。0–1秒，林经理迅速眨了下眼；1–4秒，他把签样板向镜头方向递出；4–5秒，手停在画面中央。声音以纸页弹动的轻响为主。中段仅一人开口，林经理：就省一块小木头。 保持林经理的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"那道缝","秒数":5,"场景":"S01","角色":["C01"],"道具":["P01"],"景别":"特写","运镜":"推镜","动作":"唐宁轻轻按下椅面。右前腿接缝随压力明显错开一线。她抬手，接缝回弹。","对白":"","旁白":"","图片提示词":"小型家具发布厅，上午，特写。唐宁指尖落在椅面右前角，燕尾槽空着，浅色木腿在下方，背景虚化。唐宁黑色短发、白西装、银耳钉。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，特写，推镜，单个连续镜头。都市商业剧情。唐宁黑色短发、白西装、银耳钉。起幅为唐宁指尖落在椅面右前角，燕尾槽空着，浅色木腿在下方，背景虚化。0–1秒，唐宁轻轻按下椅面；1–4秒，右前腿接缝随压力明显错开一线；4–5秒，她抬手，接缝回弹。声音以木料细小却明显的吱呀声为主。无对白。保持唐宁的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"轮到谁","秒数":5,"场景":"S01","角色":["C01","C03"],"道具":["P01","P02"],"景别":"中景","运镜":"横摇","动作":"唐宁扶稳椅背。吴师傅看了一眼空槽，摊开掌心。深色木楔正对浅色接缝。","对白":"吴师傅：少了它，迟早会松。","旁白":"","图片提示词":"小型家具发布厅，上午，中景。唐宁把木椅放在台下工具桌旁，吴师傅在左侧握着深棕木楔，头顶灯光均匀。唐宁黑色短发、白西装、银耳钉，吴师傅银灰低马尾、墨绿工作衫、棕围裙。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，中景，横摇，单个连续镜头。都市商业剧情。唐宁黑色短发、白西装、银耳钉，吴师傅银灰低马尾、墨绿工作衫、棕围裙。起幅为唐宁把木椅放在台下工具桌旁，吴师傅在左侧握着深棕木楔，头顶灯光均匀。0–1秒，唐宁扶稳椅背；1–4秒，吴师傅看了一眼空槽，摊开掌心；4–5秒，深色木楔正对浅色接缝。声音以一声轻放的木器声为主。中段仅一人开口，吴师傅：少了它，迟早会松。 保持唐宁、吴师傅的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"严丝合缝","秒数":5,"场景":"S01","角色":["C03"],"道具":["P01","P02"],"景别":"特写","运镜":"固定","动作":"吴师傅沿槽口推入木楔。她用掌根压实，再按了一次椅面。深色木楔与浅色表面齐平，接缝纹丝不动。","对白":"","旁白":"","图片提示词":"小型家具发布厅，上午，特写。墨绿衣袖从左侧入画，深棕木楔宽端朝外，窄端已对准浅色燕尾槽。吴师傅银灰低马尾、墨绿工作衫、棕围裙。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，特写，固定，单个连续镜头。都市商业剧情。吴师傅银灰低马尾、墨绿工作衫、棕围裙。起幅为墨绿衣袖从左侧入画，深棕木楔宽端朝外，窄端已对准浅色燕尾槽。0–1秒，吴师傅沿槽口推入木楔；1–4秒，她用掌根压实，再按了一次椅面；4–5秒，深色木楔与浅色表面齐平，接缝纹丝不动。声音以落槽一声细响，随后完全安静为主。无对白。保持吴师傅的脸、衣着与左右位置连续。不叠加字幕或水印。"},{"标题":"签名的位置","秒数":5,"场景":"S01","角色":["C01","C03","C02"],"道具":["P01","P03"],"景别":"中景","运镜":"拉镜","动作":"唐宁从林经理手里接过板夹。她转身把板夹和银笔交给吴师傅。吴师傅接过笔，抬头与唐宁相视一笑。","对白":"唐宁：共同设计，您先签。","旁白":"","图片提示词":"小型家具发布厅，上午，中景。吴师傅坐在画面中央样椅上，唐宁居左，林经理在右手持签样板，三人均在台下。唐宁黑色短发、白西装、银耳钉，吴师傅银灰低马尾、墨绿工作衫、棕围裙，林经理窄框眼镜、炭色西装、深蓝领带。都市商业剧情，炭灰展厅、浅色木材、柔和顶灯，直线构图，人物肤色自然。单幅画面，不加字幕。","视频提示词":"小型家具发布厅，上午，中景，拉镜，单个连续镜头。都市商业剧情。唐宁黑色短发、白西装、银耳钉，吴师傅银灰低马尾、墨绿工作衫、棕围裙，林经理窄框眼镜、炭色西装、深蓝领带。起幅为吴师傅坐在画面中央样椅上，唐宁居左，林经理在右手持签样板，三人均在台下。0–1秒，唐宁从林经理手里接过板夹；1–4秒，她转身把板夹和银笔交给吴师傅；4–5秒，吴师傅接过笔，抬头与唐宁相视一笑。声音以银笔取下的一声轻响为主。中段仅一人开口，唐宁：共同设计，您先签。 保持唐宁、吴师傅、林经理的脸、衣着与左右位置连续。不叠加字幕或水印。"}]}]}}]</script>
+<script type="application/json" id="prompt">"请担任短剧编剧和分镜导演。根据我提供的故事要求，生成一份给“短剧文字打包台”读取的中文创作稿。请只回复一个有效 JSON 对象，不要加 Markdown 围栏、解释或注释。全篇使用双引号作 JSON 定界，剧本文本内部用中文引号，段落用 \\n 换行。\n\n请沿用下面的字段名，替换示例文字和设定，按需要增加数组项。\n{\n  \"剧名\": \"片名\",\n  \"简介\": \"主角、目标、障碍和悬念\",\n  \"画幅\": \"9:16\",\n  \"画风\": \"题材年代、视觉风格、主要色彩与光线\",\n  \"角色\": [\n    {\"编号\":\"C01\",\"姓名\":\"姓名\",\"戏份\":\"主角\",\"小传\":\"身份、目标和秘密\",\"性格\":\"性格\",\"外貌\":\"年龄、脸型、发型、服装、可辨识特征\",\"声音\":\"音色与语速\"}\n  ],\n  \"场景\": [\n    {\"编号\":\"S01\",\"首集\":1,\"地点\":\"具体地点\",\"时段\":\"夜\",\"提示词\":\"仅描绘空间布局、陈设、材质、光向与天气，避免人物和剧情\"}\n  ],\n  \"道具\": [\n    {\"编号\":\"P01\",\"首集\":1,\"名称\":\"名称\",\"类型\":\"关键道具\",\"描述\":\"剧情用途\",\"提示词\":\"单件道具的外形、颜色、材质、细节和状态，背景干净\"}\n  ],\n  \"剧集\": [\n    {\"集号\":1,\"标题\":\"集名\",\"剧本\":\"内外景、时段、动作、对白和结尾悬念写成可直接拍摄的完整剧本。\",\"分镜\":[\n      {\"标题\":\"镜头名\",\"秒数\":5,\"场景\":\"S01\",\"角色\":[\"C01\"],\"道具\":[\"P01\"],\"景别\":\"中景\",\"运镜\":\"推进\",\"动作\":\"可见动作\",\"对白\":\"姓名：对白\",\"旁白\":\"\",\"图片提示词\":\"这一镜起始时的单幅画面，写清人物、服装、站位、视线、环境光、构图\",\"视频提示词\":\"在镜头时长内，描述动作先后、摄影机运动、结束位置与下一镜衔接\"}\n    ]}\n  ]\n}\n\n写作与格式要求\n1. 先统一人物外貌、服装和常用道具。角色编号为 C01、C02 等，场景用 S01，道具用 P01，各类编号在全剧唯一，后续复用原编号。戏份限“主角”或“配角”。场景和道具的“首集”填首次出现的实际集号。同一地点、同一时段只建一条场景。首批只列本次剧集涉及的素材，其余设定在续写时添加。\n2. 画幅只选 16:9、9:16、1:1、4:3、3:4、21:9 之一。根据需求选取，不在具体提示词中硬编码分辨率或其他画幅。角色和场景可以另加“四视图提示词”字段，省略时由打包台根据外貌或场景描述补齐。\n3. 每集按顺序编号，集号和秒数使用正整数。分镜按出现顺序排列。景别从大远景、远景、中景、近景、特写中选择，运镜可写固定、推镜、拉镜、横摇、纵摇、跟镜、环绕等。每镜只写一个场景编号，人物和道具只引用已定义的编号，缺席时用 []。不要写不存在的参考图、@图片1、媒体路径、数据库编号或数组下标。\n4. 如果只要求剧本和素材设定，分镜设为 []。如果需要分镜，按指定时长拆分，给每镜独立的静帧和运动提示词。对白要短，角色称呼、服装、空间位置和上一镜相符。\n5. 长剧先输出本次要求的完整集数，后续可分批续写，不用省略号替代剧本。生成前自查所有引用和 JSON 语法。\n\n本次创作要求（请将这段替换为自己的需求）\n原创现代悬疑，竖屏 9:16，首批 2 集。每集约 30 秒，第一集拆成 6 个 5 秒分镜，第二集先只写剧本。开场 3 秒内出现异常线索，每集末尾留下一个会改变观众判断的发现。"</script>
+<script id="core">
+const ratios=['16:9','9:16','1:1','4:3','3:4','21:9'];
+const draftKeys=['剧名','简介','画幅','画风','角色','场景','道具','剧集'];
+const types=['角色','场景','道具'];
+const motions=new Map(Object.entries({
+  固定:'static',固定镜头:'static',推镜:'push',推进:'push',拉镜:'pull',拉远:'pull',横摇:'pan',纵摇:'tilt',
+  跟镜:'tracking',跟拍:'tracking',跟随:'tracking',升镜:'crane_up',降镜:'crane_dn',环绕:'orbit',手持:'handheld',
+  变焦:'zoom',旋转:'roll',甩镜:'whip_pan',螺旋:'spiral',希区柯克:'hitchcock_zoom',
+  子弹时间:'bullet_time',荷兰角:'dutch_angle_move',推轨:'dolly_track',升格环绕:'slowmo_orbit'
+}));
+const motionNames=new Map();
+for(const [label,code] of motions)if(!motionNames.has(code))motionNames.set(code,label);
+function check(value, message){ if(!value) throw new Error(message); }
+function obj(o,keys,label){
+  check(o && typeof o==='object' && !Array.isArray(o),label+' 应为一个 JSON 对象。');
+  const bad=Object.keys(o).filter(k=>!keys.includes(k));
+  check(!bad.length,label+' 有不支持的字段「'+bad.join('、')+'」，请核对提示词模板。');
+  return o;
+}
+function str(o,key,where,required=false){
+  const v=o[key]??'';
+  check(typeof v==='string',where+' 的「'+key+'」应为文本。');
+  check(!required||v.trim(),where+' 缺少「'+key+'」。');
+  return v.trim();
+}
+function list(val,label){
+  if(val==null) return [];
+  check(Array.isArray(val),label+' 应使用数组 [ ]。');
+  return val;
+}
+function num(v,name){
+  check(Number.isSafeInteger(v)&&v>0,name+' 必须是正整数。');
+  return v;
+}
+function parseDraft(input){
+  const t=input.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  check(t,'粘贴 AI 返回的中文 JSON，或打开一份已保存的创作稿。');
+  let o;
+  try {o=JSON.parse(t);}
+  catch (e){
+    const pos=/position (\d+)/.exec(e.message);
+    const loc=pos?'第 '+t.slice(0,Number(pos[1])).split('\n').length+' 行附近的':'';
+    throw new Error(loc+' JSON 格式有误。请检查引号、逗号和括号，确认内容没有被截断。');
+  }
+  check(!o?.drama,'这是 LocalMiniDrama 的原生项目文件。打包台读取的是左侧示例格式的中文创作稿。');
+  return obj(o,draftKeys,'创作稿');
+}
+function convert(o){
+  obj(o,draftKeys,'创作稿');
+  const title=str(o,'剧名','创作稿',true);
+  const aspect=str(o,'画幅','创作稿',true).replace('：',':');
+  check(ratios.includes(aspect),'画幅可选 '+ratios.join('、')+'。');
+  const style=str(o,'画风','创作稿');
+  const episodes=list(o.剧集,'剧集');
+  check(episodes.length,'请至少填写一集剧本。');
+  const episodesByNumber=new Map();
+  episodes.forEach((ep,i)=>{
+    const label='第 '+(i+1)+' 条剧集';
+    obj(ep,['集号','标题','剧本','分镜','简介'],label);
+    num(ep.集号,label+' 的集号');
+    check(!episodesByNumber.has(ep.集号),'第 '+ep.集号+' 集重复，请先合并两份稿件。');
+    check(ep.集号===i+1,'剧集需要从 1 连续排列。第 '+(i+1)+' 条的集号是 '+ep.集号+'。');
+    episodesByNumber.set(ep.集号,i);
+  });
+  const warnings=new Set();
+  const metadata={aspect_ratio:aspect,video_clip_duration:5,storyboard_include_narration:false,storyboard_universal_omni:false,storyboard_use_first_last_frame:false};
+  if(style) metadata.style_prompt_zh=style;
+  const drama={title,description:str(o,'简介','创作稿')||null,genre:'drama',style:style?'custom':'realistic',status:'draft',tags:null,metadata};
+  const ids={角色:new Map(),场景:new Map(),道具:new Map()};
+  function register(item,kind,i,validKeys,prefix){
+    const label=kind+'第 '+(i+1)+' 项';
+    obj(item,['编号',...validKeys],label);
+    const id=str(item,'编号',label,true);
+    check(new RegExp('^'+prefix+'[0-9]+$').test(id),label+' 的编号应类似 '+prefix+'01。');
+    check(!ids[kind].has(id),kind+'编号 '+id+' 重复。');
+    ids[kind].set(id,i);
+    return kind+' '+id;
+  }
+  function epIndex(x,label){
+    const n=num(x.首集,label+' 的首集');
+    check(episodesByNumber.has(n),label+' 对应的第 '+n+' 集还未添加。');
+    return episodesByNumber.get(n);
+  }
+  const layoutStyle=style?style+'。':'';
+  const emptyAsset=()=>({image_file:null,extra_image_files:[]});
+  const seenNames=new Set();
+  const characters=list(o.角色,'角色').map((c,i)=>{
+    const p=register(c,'角色',i,['姓名','戏份','小传','性格','外貌','声音','四视图提示词'],'C');
+    const role=str(c,'戏份',p)||'配角';
+    check(role==='主角'||role==='配角',p+' 的戏份请填主角或配角。');
+    const name=str(c,'姓名',p,true),appearance=str(c,'外貌',p,true);
+    if(seenNames.has(name)) warnings.add('角色「'+name+'」同名，请确认是有意区分的造型或角色。');
+    seenNames.add(name);
+    return {name,role:role==='主角'?'main':'supporting',description:str(c,'小传',p)||null,personality:str(c,'性格',p)||null,appearance,voice_style:str(c,'声音',p)||null,
+      polished_prompt:str(c,'四视图提示词',p)||layoutStyle+'同一人的角色设定图，2×2 四格，依次为全身正面、全身侧面、全身背面、面部特写。'+appearance+' 四格保持脸型、发型和服装一致，浅灰背景，无文字、无标号。',...emptyAsset()};
+  });
+  const places=new Map();
+  const scenes=list(o.场景,'场景').map((s,i)=>{
+    const p=register(s,'场景',i,['地点','时段','提示词','首集','四视图提示词'],'S');
+    const location=str(s,'地点',p,true),time=str(s,'时段',p,true),prompt=str(s,'提示词',p,true);
+    const key=location+'|'+time;
+    check(!places.has(key),p+' 与 '+places.get(key)+' 的地点和时段相同，导入时会合并。请复用原编号或区分地点、时段。');
+    places.set(key,p);
+    return {location,time,prompt,polished_prompt:str(s,'四视图提示词',p)||layoutStyle+'同一空间的 2×2 四格无人物场景设定图。'+location+'，'+time+'。'+prompt+' 四格依次为全景、反向全景、左侧视角、右侧视角。保持陈设位置与光向统一，无文字和标号。',episode_index:epIndex(s,p),...emptyAsset()};
+  });
+  const props=list(o.道具,'道具').map((a,i)=>{
+    const p=register(a,'道具',i,['名称','类型','描述','首集','提示词'],'P');
+    return {name:str(a,'名称',p,true),type:str(a,'类型',p)||null,description:str(a,'描述',p)||null,prompt:str(a,'提示词',p,true),episode_index:epIndex(a,p),...emptyAsset()};
+  });
+  const assets={角色:characters,场景:scenes,道具:props};
+  function refs(arr,kind,where,epi){
+    const used=new Set();
+    return list(arr,where+' 的'+kind).map(code=>{
+      check(typeof code==='string'&&ids[kind].has(code),where+' 引用了未定义的'+kind+'编号「'+String(code)+'」。');
+      check(!used.has(code),where+' 重复引用 '+code+'。');
+      used.add(code);
+      const idx=ids[kind].get(code);
+      check((assets[kind][idx].episode_index??0)<=epi,where+' 引用的 '+code+' 的首集晚于该镜头。');
+      return idx;
+    });
+  }
+  let total=0;
+  const secondsUsed=new Set();
+  const eps=episodes.map((ep,i)=>{
+    const tag='第 '+ep.集号+' 集';
+    const boards=list(ep.分镜,tag+' 分镜').map((s,j)=>{
+      const w=tag+' · 镜头 '+(j+1);
+      obj(s,['标题','秒数','场景','角色','道具','景别','运镜','对白','旁白','动作','图片提示词','视频提示词'],w);
+      const scene=str(s,'场景',w,true);
+      const index=refs([scene],'场景',w,i)[0];
+      const image=str(s,'图片提示词',w,true),video=str(s,'视频提示词',w,true);
+      const action=str(s,'动作',w)||null;
+      const duration=num(s.秒数,w+' 的秒数');
+      if(duration>15) warnings.add(w+' 超过 15 秒，实际时长受视频模型限制。');
+      if(/@(?:图片|图|image)\s*\d/i.test(image+video))warnings.add(w+' 含图片占位符。本包没有图片，生成前需先补充参考图。');
+      secondsUsed.add(duration);
+      const motion=str(s,'运镜',w),movement=motions.get(motion)||motion||null;
+      if(movement&&!motionNames.has(movement))warnings.add(w+' 的运镜会保留原文，可能无法对应制作页的预设。');
+      if(image.length<=10)warnings.add(w+' 图片提示词较短，生成分镜图时可能再次润色。');
+      const narration=str(s,'旁白',w)||null;
+      if(narration) metadata.storyboard_include_narration=true;
+      total++;
+      return {storyboard_number:j+1,title:str(s,'标题',w)||'镜头 '+(j+1),description:action||image,location:scenes[index].location,time:scenes[index].time,dialogue:str(s,'对白',w)||null,narration,action,
+        shot_type:str(s,'景别',w)||null,movement,image_prompt:image,polished_prompt:image.length>10?image:null,video_prompt:video,duration,segment_index:0,creation_mode:'classic',
+        character_indices:refs(s.角色,'角色',w,i),scene_index:index,prop_indices:refs(s.道具,'道具',w,i),
+        image_file:null,video_file:null,audio_file:null,narration_audio_file:null,image_generations:[],frame_prompts:[]};
+    });
+    return {episode_number:ep.集号,title:str(ep,'标题',tag)||tag,description:str(ep,'简介',tag)||null,script_content:str(ep,'剧本',tag,true),duration:Math.ceil(boards.reduce((a,b)=>a+b.duration,0)/60),storyboards:boards};
+  });
+  if(secondsUsed.size===1){
+    const [duration]=secondsUsed;
+    if([4,5,8,10,12,15].includes(duration))metadata.video_clip_duration=duration;
+  }
+  return {data:{version:'1.4',exported_at:new Date().toISOString(),drama,episodes:eps,characters,scenes,props},warnings:[...warnings],total};
+}
+function mergeDraft(base,more){
+  const result={...base};
+  for(const k of ['剧名','画幅','画风','简介']) {
+    if(more[k]!=null && more[k]!==base[k]) throw new Error('续稿中的「'+k+'」和当前项目不同。请核对或移除续稿中的该字段。');
+  }
+  check(list(more.剧集,'续稿剧集').length,'请在续稿的「剧集」里填写后续集数。');
+  for(const k of [...types,'剧集']) result[k]=[...list(base[k],k),...list(more[k],k)];
+  convert(result);
+  return result;
+}
+
+
+// UTF-8 filenames, uncompressed ZIP. Used for small text archives only.
+const encoder=new TextEncoder()
+function zipFiles(entries,when){
+  const stamp=new Date(when)
+  check(entries.length>0&&entries.length<65535&&Number.isFinite(stamp.valueOf()),'压缩包参数有误。')
+  const time=(stamp.getUTCHours()<<11)|(stamp.getUTCMinutes()<<5)|(stamp.getUTCSeconds()>>1)
+  const date=((stamp.getUTCFullYear()-1980)<<9)|((stamp.getUTCMonth()+1)<<5)|stamp.getUTCDate()
+  const seen=new Set()
+  const files=entries.map(([filename,content])=>{
+    check(/^[A-Za-z0-9_./-]+$/.test(filename)&&filename.split('/').every(x=>x&&x!=='.'&&x!=='..')&&!seen.has(filename),'压缩包文件路径冲突。')
+    seen.add(filename)
+    const name=encoder.encode(filename),body=encoder.encode(content)
+    let crc=0xffffffff
+    for(const b of body){
+      crc^=b
+      for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+    }
+    return {name,body,crc:(crc^0xffffffff)>>>0}
+  })
+  const size=22+files.reduce((n,f)=>n+76+2*f.name.length+f.body.length,0)
+  check(size<0xffffffff,'文件过大，请先拆分项目。')
+  const bytes=new Uint8Array(size),view=new DataView(bytes.buffer)
+  let offset=0
+  const u16=v=>{view.setUint16(offset,v,true);offset+=2}
+  const u32=v=>{view.setUint32(offset,v,true);offset+=4}
+  const put=v=>{bytes.set(v,offset);offset+=v.length}
+  function header(f){
+    u16(20);u16(0x800);u16(0);u16(time);u16(date);u32(f.crc)
+    u32(f.body.length);u32(f.body.length);u16(f.name.length);u16(0)
+  }
+  for(const f of files){
+    f.offset=offset
+    u32(0x04034b50);header(f);put(f.name);put(f.body)
+  }
+  const central=offset
+  for(const f of files){
+    u32(0x02014b50);u16(20);header(f);u16(0);u16(0);u16(0);u32(0);u32(f.offset);put(f.name)
+  }
+  const length=offset-central
+  u32(0x06054b50);u16(0);u16(0);u16(files.length);u16(files.length);u32(length);u32(central);u16(0)
+  check(offset===size,'压缩包长度校验失败。')
+  return bytes
+}
+function projectZip(data){
+  return zipFiles([['project.json',JSON.stringify(data,null,2)]],data.exported_at)
+}
+
+
+</script>
+<script id="ui">
+
+'use strict';
+const $=id=>document.getElementById(id);
+const library=JSON.parse($('library').textContent);
+const input=$('input'),example=library[0].story,promptText=JSON.parse($('prompt').textContent);
+const pretty=v=>JSON.stringify(v,null,2);
+let init=pretty(example);
+let view='剧集',selected=0,draft=null,report=null,noticeTimer,savePoint=init,reviseTimer;
+function elem(tag,value,cls){
+  const n=document.createElement(tag);
+  if(value!=null)n.textContent=value;
+  if(cls)n.className=cls;
+  return n;
+}
+function notify(s){
+  const t=$('toast');t.hidden=false;t.textContent=s;
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>t.hidden=true,3500);
+}
+function showFields(pairs){
+  const dl=elem('dl');
+  for(const [k,v] of pairs)if(v){
+    const info=elem('dd',v)
+    if(k.endsWith('提示词'))info.append(copyAction(v))
+    dl.append(elem('dt',k),info)
+  }
+  return dl;
+}
+function fold(tag,name,meta,pairs,open=false){
+  const d=elem('details'),summary=elem('summary');
+  summary.append(elem('code',tag),elem('b',name),elem('small',meta));
+  d.append(summary,showFields(pairs));d.open=open;
+  return d;
+}
+function renderDetail(){
+  const box=$('detail'),dat=report.data;
+  box.replaceChildren();
+  if(view==='剧集'){
+    selected=Math.min(selected,dat.episodes.length-1);
+    const ep=dat.episodes[selected];
+    const row=elem('div',null,'row'),sel=elem('select');
+    sel.setAttribute('aria-label','选择剧集');
+    dat.episodes.forEach((e,i)=>sel.add(new Option('第 '+e.episode_number+' 集 · '+e.title,String(i))));
+    sel.value=String(selected);
+    sel.onchange=()=>{selected=Number(sel.value);renderDetail()};
+    const seconds=ep.storyboards.reduce((n,s)=>n+s.duration,0);
+    row.append(sel,elem('small',seconds?ep.storyboards.length+' 镜 · '+seconds+' 秒':'仅剧本'));
+    box.append(row,elem('p',ep.script_content));
+    for(const b of ep.storyboards){
+      const roles=b.character_indices.map(i=>dat.characters[i].name).join('、');
+      const props=b.prop_indices.map(i=>dat.props[i].name).join('、');
+      box.append(fold(String(b.storyboard_number).padStart(2,'0'),b.title,b.duration+' 秒',[
+        ['场景',b.location+' · '+b.time],['出镜',roles||'空镜'],['道具',props],['动作',b.action],['对白',b.dialogue],['旁白',b.narration],
+        ['景别和运镜',[b.shot_type,motionNames.get(b.movement)||b.movement].filter(Boolean).join(' · ')],['图片提示词',b.image_prompt],['视频提示词',b.video_prompt]
+      ]));
+    }
+  }else{
+    const group=({角色:dat.characters,场景:dat.scenes,道具:dat.props})[view];
+    if(!group.length)box.append(elem('p','这份稿件尚未设定'+view+'。','small'));
+    group.forEach((x,i)=>{
+      const id=draft[view][i].编号;
+      const name=x.name||x.location+' · '+x.time;
+      const meta=view==='角色'?(x.role==='main'?'主角':'配角'):'第 '+(x.episode_index+1)+' 集起';
+      box.append(fold(id,name,meta,[['小传',x.description],['性格',x.personality],['外貌',x.appearance],['声音',x.voice_style],['提示词',x.prompt],['四视图提示词',x.polished_prompt]],i===0));
+    });
+  }
+}
+function render(){
+  const d=report.data;
+  $('title').textContent=d.drama.title;
+  $('ratio').textContent=d.drama.metadata.aspect_ratio;
+  $('desc').textContent=d.drama.description||d.drama.metadata.style_prompt_zh||'';
+  $('note').hidden=!report.warnings.length;
+  $('note').textContent=report.warnings.join('\n');
+  $('counts').replaceChildren();
+  for(const [label,n] of [['剧集',d.episodes.length],['角色',d.characters.length],['场景',d.scenes.length],['道具',d.props.length]]){
+    const button=elem('button',label);
+    button.append(elem('span',n));button.setAttribute('aria-pressed',String(label===view));
+    button.onclick=()=>{
+      view=label;
+      for(const child of $('counts').querySelectorAll('button'))child.setAttribute('aria-pressed',String(child===button));
+      renderDetail();
+    };
+    $('counts').append(button);
+  }
+  const count=elem('span','共 '+report.total+' 镜');
+  count.id='shotsInfo';$('counts').append(count);renderDetail();
+}
+function update(){
+  clearTimeout(reviseTimer);
+  $('length').textContent=(input.value===init?'示例 · ':'')+input.value.length.toLocaleString('zh-CN')+' 字符';
+  $('save').disabled=!input.value.trim();
+  const state=$('state');
+  try{
+    draft=parseDraft(input.value);report=convert(draft);
+    render();
+    state.className='pill'+(report.warnings.length?' warning':'');
+    state.textContent=report.warnings.length?'有提醒':'✓  校验通过';
+  }catch(e){
+    report=null;draft=null;
+    state.className='pill error';state.textContent='待检查';
+    $('problem').textContent=e.message;
+  }
+  $('valid').hidden=!report;$('invalid').hidden=!!report;if(!report)$('scroll').scrollTop=0;$('download').disabled=$('append').disabled=!report;
+}
+function replaceDraft(s,saved=true){
+  input.value=s;
+  if(saved){
+    savePoint=input.value;
+    $('appendInput').value='';
+  }
+  selected=0;view='剧集';input.scrollTop=0;$('scroll').scrollTop=0;
+  update();
+}
+function mayReplace(){
+  return input.value===savePoint||!input.value.trim()||confirm('当前创作稿有未保存的修改。确定要替换吗？');
+}
+function filename(){
+  const name=(report?.data.drama.title||'短剧').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,90).replace(/[. ]+$/,'');
+  return name||'短剧';
+}
+function download(data,mime,name){
+  const url=URL.createObjectURL(new Blob([data],{type:mime})),a=elem('a');
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+async function openFile(file){
+  if(!file)return;
+  if(!/\.(json|txt)$/i.test(file.name))return notify('请使用中文创作稿 .json 或 .txt 文件。');
+  if(file.size>10*1024*1024)return notify('文件超过 10 MB，请按集拆分纯文字稿。');
+  try{
+    const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(mayReplace())replaceDraft(raw);
+  }catch{notify('文件读取失败，请在文本编辑器中另存为 UTF-8。')}
+}
+async function copy(node,status){
+  let ok=false;
+  try{await navigator.clipboard.writeText(node.value);ok=true}catch{}
+  if(!ok){
+    node.focus();node.select();
+    try{ok=document.execCommand('copy')}catch{}
+  }
+  status.textContent=ok?'已复制，可以粘贴给 AI。':'请选中文本，按 Ctrl+C 复制。';
+}
+function prepNext(){
+  update();if(!report)return;
+  const index=draft.剧集.length+1;
+  $('nextEp').textContent='从第 '+index+' 集开始。只补充新集和新素材，已有角色、场景、道具沿用原编号。';
+  $('appendError').textContent='';$('nextCopyState').textContent='';
+  $('continueDetails').open=false;
+  $('appendInput').placeholder='粘贴完整续稿，例如 {"剧集":[{"集号":'+index+',"标题":"新线索","剧本":"完整剧本","分镜":[]}]}';
+  const lines=types.map(t=>t+'：'+(draft[t]||[]).map(x=>x.编号+'='+ (x.姓名||x.名称||x.地点+'（'+x.时段+'）')).join('，'));
+  $('nextText').value='请沿用上文的中文 JSON 字段和创作要求，接着写《'+draft.剧名+'》第 '+index+' 集。画幅 '+draft.画幅+'，画风 '+(draft.画风||'写实')+'。\n'+lines.join('\n')+
+    '\n只输出 {"角色":[],"场景":[],"道具":[],"剧集":[]} 这四个字段组成的 JSON 对象。前三个数组只增加全新的设定。已有素材在分镜中用原编号引用，不要重复定义。剧集从第 '+index+' 集起连续编号，首集填全剧实际集号。不要重复之前的剧本。';
+  $('appendDialog').showModal();
+}
+$('merge').onclick=()=>{
+  try{
+    const oldCount=draft.剧集.length;
+    const next=mergeDraft(draft,parseDraft($('appendInput').value));
+    replaceDraft(pretty(next),false);selected=oldCount;renderDetail();
+    $('appendDialog').close();$('appendInput').value='';
+    notify('已合并到第 '+next.剧集.length+' 集，请记得保存稿件。');
+  }catch(e){$('appendError').textContent=e.message}
+};
+$('append').onclick=prepNext;
+$('copyNext').onclick=()=>{
+  $('continueDetails').open=true;copy($('nextText'),$('nextCopyState'));
+};
+$('guideOpen').onclick=()=>$('guide').showModal();
+$('promptOpen').onclick=()=>{$('copyState').textContent='';$('promptDialog').showModal()};
+$('resetPrompt').onclick=()=>{$('promptText').value=promptText;$('copyState').textContent=''};
+$('promptText').value=promptText;
+$('copy').onclick=()=>copy($('promptText'),$('copyState'));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function copyAction(v){
+  const btn=elem('button','复制提示词','text copyShot')
+  btn.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(v)
+      notify('提示词已复制。')
+    }catch{
+      $('manualText').value=v
+      $('copyFallback').showModal()
+      $('manualText').focus()
+      $('manualText').select()
+    }
+  }
+  return btn
+}
+function galleryActions(){
+  const entries=library.map((item,i)=>({
+    ...item,number:i+1,search:JSON.stringify(item).toLocaleLowerCase(),
+    count:item.story.剧集.reduce((s,e)=>s+e.分镜.length,0)
+  }))
+  $('libraryLabel').textContent='浏览 '+entries.length+' 部短剧'
+  for(const a of ratios)$('filter').add(new Option(a,a))
+  function refreshList(){
+    const words=$('find').value.toLowerCase().trim().split(/\s+/)
+    const r=$('filter').value, box=$('libraryRows')
+    box.replaceChildren()
+    let count=0
+    for(const item of entries){
+      const story=item.story
+      if(r&&story.画幅!==r||!words.every(w=>item.search.includes(w)))continue
+      count++
+      const art=elem('article')
+      const meta=String(item.number).padStart(2,'0')+'   /   '+item.genre+' · '+story.画幅+' · '+story.剧集.length+' 集 · '+item.count+' 镜'
+      art.append(elem('div',meta,'artMeta'),elem('h3',story.剧名),elem('p',item.teaser),elem('p',item.method+'。'+item.tip,'small'))
+      const foot=elem('div',null,'artFoot')
+      const edit=elem('button','打开创作稿'),zip=elem('button','下载 ZIP','primary')
+      edit.onclick=()=>{
+        if(!mayReplace())return
+        init=pretty(story)
+        replaceDraft(init)
+        $('catalog').close()
+        notify('已打开《'+story.剧名+'》')
+      }
+      zip.onclick=()=>{
+        const result=convert(story)
+        download(projectZip(result.data),'application/zip',item.id+'.zip')
+        $('matches').textContent='已打包《'+story.剧名+'》'
+      }
+      foot.append(edit,zip);art.append(foot);box.append(art)
+    }
+    if(!count)box.append(elem('p','没有对应的短剧，请更换关键词或画幅。','small'))
+    $('matches').textContent='找到 '+count+' 部'
+  }
+  $('find').oninput=refreshList
+  $('filter').onchange=refreshList
+  $('libraryOpen').onclick=()=>{refreshList();$('catalog').showModal();$('catalog').scrollTop=0}
+  $('example').onclick=()=>{if(mayReplace())replaceDraft(init)}
+}
+galleryActions();
+$('open').onclick=()=>$('file').click();
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+for(const kind of ['dragover','dragleave','drop']){
+  document.addEventListener(kind,e=>{
+    if(!Array.from(e.dataTransfer?.types||[]).includes('Files'))return;
+    e.preventDefault();
+    const within=$('editor').contains(e.target);
+    $('editor').classList.toggle('drop',kind==='dragover'&&within);
+    if(kind==='drop'&&within){
+      if(e.dataTransfer.files.length!==1)return notify('请一次打开一份稿件。');
+      openFile(e.dataTransfer.files[0]);
+    }
+  });
+}
+input.addEventListener('input',()=>{
+  clearTimeout(reviseTimer);$('download').disabled=$('append').disabled=true;
+  $('save').disabled=!input.value.trim();$('state').textContent='校验中…';
+  reviseTimer=setTimeout(update,160);
+});
+$('save').onclick=()=>{
+  update();if(!input.value.trim())return;
+  if(report)download(pretty(draft),'application/json',filename()+'-创作稿.json');
+  else download(input.value,'text/plain;charset=utf-8','待修正-创作稿.txt');
+  savePoint=input.value;
+};
+$('download').onclick=()=>{
+  update();if(!report)return;
+  download(projectZip(report.data),'application/zip',filename()+'-文字项目.zip');
+  notify('已生成项目包。请在 LocalMiniDrama 中选择「导入项目」。');
+};
+window.addEventListener('beforeunload',e=>{if(input.value!==savePoint && input.value.trim()){e.preventDefault();e.returnValue=''}});
+replaceDraft(init);
+
+</script>
+</body></html>

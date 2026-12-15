@@ -1,0 +1,16 @@
+# Local work and generated user exports
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.db
+*.sqlite*
+*.log
+.private/
+work/
+exports/
+.tmp/
